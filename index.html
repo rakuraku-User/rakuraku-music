@@ -208,7 +208,7 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 16px 18px;
+      padding: 14px 16px calc(28px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -216,6 +216,7 @@
 
     /* Notice / Reconnect banner */
     .notice-banner {
+      flex-shrink: 0;
       background: var(--warn-bg);
       border: 2px solid var(--warn-border);
       border-radius: var(--radius-md);
@@ -265,43 +266,58 @@
     /* Resume Card */
     .resume-card {
       width: 100%;
-      text-align: left;
+      flex-shrink: 0;
       background: var(--surface);
       border: 2.5px solid var(--accent);
       border-radius: var(--radius-lg);
-      padding: 14px 16px;
+      padding: 12px 14px;
       box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      overflow: hidden;
     }
 
-    .resume-card:active {
+    .resume-main-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      padding: 2px 4px 2px 0;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      border-radius: 12px;
+    }
+
+    .resume-main-btn:active {
       background: var(--accent-soft);
     }
 
     .resume-body {
       min-width: 0;
-      flex: 1;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .resume-kicker {
-      font-size: 14px;
+      display: block;
+      font-size: 13px;
       font-weight: 800;
+      line-height: 1.35;
       color: var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .resume-title {
-      font-size: 20px;
+      display: block;
+      font-size: 19px;
       font-weight: 800;
+      line-height: 1.35;
       color: var(--text);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -309,29 +325,65 @@
     }
 
     .resume-meta {
-      font-size: 15px;
+      display: block;
+      font-size: 14px;
       font-weight: 600;
+      line-height: 1.35;
       color: var(--text-sub);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .resume-play-pill {
+    .resume-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .resume-action-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
       border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .resume-play-btn {
       background: var(--accent);
       color: #ffffff;
-      font-size: 22px;
-      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(201, 59, 59, 0.25);
+    }
+
+    .resume-play-btn:active {
+      background: var(--accent-hover);
+    }
+
+    .resume-stop-btn {
+      background: #f3eee6;
+      border: 2px solid #8a8075;
+      color: #3a342e;
+    }
+
+    .resume-stop-btn:active {
+      background: #e4ddd2;
+    }
+
+    .resume-action-icon {
+      display: block;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
     }
 
     /* Folder Buttons */
     .section-heading {
+      flex-shrink: 0;
       margin: 2px 2px -4px;
       font-size: 16px;
       font-weight: 800;
@@ -339,13 +391,16 @@
     }
 
     .folder-list {
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      padding-bottom: 4px;
     }
 
     .folder-btn {
       width: 100%;
+      flex-shrink: 0;
       min-height: 78px;
       padding: 14px 16px;
       border-radius: var(--radius-lg);
@@ -439,15 +494,11 @@
       color: var(--folder-color, var(--text));
     }
 
-    /* Home Footer Sync Bar */
-    .home-footer {
-      padding: 12px 16px calc(14px + var(--safe-bottom));
-      background: var(--surface);
-      border-top: 2px solid var(--border);
+    /* Sync Controls (Settings内) */
+    .settings-sync-block {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      flex-shrink: 0;
     }
 
     .btn-sync-large {
@@ -1239,25 +1290,31 @@
         </div>
 
         <!-- 前回聴いていた曲に戻るカード -->
-        <button id="resumeCard" class="resume-card hidden" type="button">
-          <span class="resume-body">
-            <span id="resumeKicker" class="resume-kicker">▶ 前回聴いていた曲に戻る</span>
-            <span id="resumeTitle" class="resume-title">曲名</span>
-            <span id="resumeMeta" class="resume-meta">フォルダ ・ 0:00</span>
-          </span>
-          <span class="resume-play-pill" aria-hidden="true">▶</span>
-        </button>
+        <div id="resumeCard" class="resume-card hidden" role="region" aria-label="前回聴いていた曲">
+          <button id="btnResumeMain" class="resume-main-btn" type="button" aria-label="前回聴いていた曲に戻る">
+            <span class="resume-body">
+              <span id="resumeKicker" class="resume-kicker">▶ 前回聴いていた曲に戻る</span>
+              <span id="resumeTitle" class="resume-title">曲名</span>
+              <span id="resumeMeta" class="resume-meta">フォルダ ・ 0:00</span>
+            </span>
+          </button>
+          <div class="resume-actions">
+            <button id="btnResumePlay" class="resume-action-btn resume-play-btn" type="button" aria-label="再生画面へ戻る" title="再生画面へ戻る">
+              <svg class="resume-action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="7.5,4.5 20.5,12 7.5,19.5"></polygon>
+              </svg>
+            </button>
+            <button id="btnResumeStop" class="resume-action-btn resume-stop-btn" type="button" aria-label="再生を停止する" title="停止">
+              <svg class="resume-action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="5" width="14" height="14" rx="2.5"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
 
         <p class="section-heading">聴きたいフォルダを押してください</p>
         <div id="folderList" class="folder-list"></div>
       </main>
-
-      <footer class="home-footer">
-        <button id="btnSyncDrive" class="btn-sync-large" type="button">
-          🔄 曲を更新する
-        </button>
-        <div id="lastSyncText" class="last-sync-text">最終更新：まだ更新していません</div>
-      </footer>
     </section>
 
     <!-- ========== 再生画面 ========== -->
@@ -1336,6 +1393,20 @@
           <button id="btnCloseSettings" class="btn-sheet-close" type="button">✕ とじる</button>
         </div>
         <div class="sheet-body">
+          <!-- 曲の更新（Googleドライブ同期） -->
+          <div class="settings-card">
+            <h4 class="settings-card-title">🔄 曲の更新</h4>
+            <p class="settings-desc">
+              Googleドライブの5フォルダ（01_カラオケ／02_お気に入り／03_オリコン／04_演歌と歌謡／05_アルバム）から新しい曲や変更を取り込みます。
+            </p>
+            <div class="settings-sync-block">
+              <button id="btnSyncDrive" class="btn-sync-large" type="button">
+                🔄 曲を更新する
+              </button>
+              <div id="lastSyncText" class="last-sync-text">最終更新：まだ更新していません</div>
+            </div>
+          </div>
+
           <!-- Googleドライブ連携 -->
           <div class="settings-card">
             <h4 class="settings-card-title">☁️ Googleドライブ連携</h4>
@@ -2221,6 +2292,9 @@
       btnBannerAction: document.getElementById('btnBannerAction'),
       btnBannerDismiss: document.getElementById('btnBannerDismiss'),
       resumeCard: document.getElementById('resumeCard'),
+      btnResumeMain: document.getElementById('btnResumeMain'),
+      btnResumePlay: document.getElementById('btnResumePlay'),
+      btnResumeStop: document.getElementById('btnResumeStop'),
       resumeKicker: document.getElementById('resumeKicker'),
       resumeTitle: document.getElementById('resumeTitle'),
       resumeMeta: document.getElementById('resumeMeta'),
@@ -2534,6 +2608,15 @@
       }
     }
 
+    function clearLastPlayed() {
+      state.lastSavedPosAt = 0;
+      try {
+        localStorage.removeItem(STORAGE_KEYS.LAST_PLAYED);
+      } catch (_) {
+        // 無視
+      }
+    }
+
     function renderResumeCard() {
       // 現在ロード中の曲がある場合はそれを優先表示
       if (state.currentTrack) {
@@ -2699,6 +2782,21 @@
       }
     }
 
+    function clearMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.playbackState = 'none';
+      } catch (_) {}
+      try {
+        navigator.mediaSession.metadata = null;
+      } catch (_) {}
+      try {
+        if (typeof navigator.mediaSession.setPositionState === 'function') {
+          navigator.mediaSession.setPositionState(null);
+        }
+      } catch (_) {}
+    }
+
     function setupMediaSessionHandlers() {
       if (!('mediaSession' in navigator)) return;
       const safeSet = (action, handler) => {
@@ -2710,6 +2808,7 @@
       };
 
       safeSet('play', () => {
+        if (!state.currentTrack) return;
         dom.audioPlayer.play().catch(() => {});
       });
       safeSet('pause', () => {
@@ -2738,11 +2837,12 @@
     }
 
     function updatePlayPauseUi() {
-      const playing = !dom.audioPlayer.paused && !dom.audioPlayer.ended;
+      const hasTrack = Boolean(state.currentTrack);
+      const playing = hasTrack && !dom.audioPlayer.paused && !dom.audioPlayer.ended;
       dom.btnPlayPause.textContent = playing ? '⏸ 一時停止' : '▶ 再生';
       if ('mediaSession' in navigator) {
         try {
-          navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+          navigator.mediaSession.playbackState = !hasTrack ? 'none' : (playing ? 'playing' : 'paused');
         } catch (_) {}
       }
     }
@@ -2985,6 +3085,9 @@
         }
       }
       updatePlayPauseUi();
+      if (state.currentView === 'home') {
+        renderResumeCard();
+      }
     }
 
     function primeAudioForIOS() {
@@ -3005,8 +3108,8 @@
           title: `${folder.emoji} ${folder.displayName}`,
           message:
             `このフォルダ（${folder.key}）にはまだ曲が入っていません。\n\n` +
-            '画面下の「🔄 曲を更新する」で Googleドライブから取り込むか、\n' +
-            '右上の「⚙️ 設定」→「📂 MP3ファイルを選ぶ」から曲を追加できます。',
+            '右上の「⚙️ 設定」→「🔄 曲を更新する」で Googleドライブから取り込むか、\n' +
+            '「📂 MP3ファイルを選ぶ」から曲を追加できます。',
           confirmText: 'わかりました'
         });
         return;
@@ -3234,19 +3337,48 @@
       showToast('曲を削除しました。');
     }
 
+    function handleStopResume(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      stopPlaybackAndReset();
+      showToast('再生を停止しました。', 2200);
+    }
+
     function stopPlaybackAndReset() {
-      dom.audioPlayer.pause();
-      dom.audioPlayer.removeAttribute('src');
-      dom.audioPlayer.load();
+      // pause / timeupdate イベントでレジューム情報が再保存されないよう先に状態をクリア
+      state.currentTrack = null;
+      state.currentFolderKey = null;
+      state.currentTrackIndex = -1;
+      state.currentPlaylist = [];
+      state.preparedShareFile = null;
+      state.activeLyricIdx = -1;
+      clearManualScrollPause();
+      clearLastPlayed();
+
+      const audio = dom.audioPlayer;
+      audio.pause();
+      try {
+        audio.currentTime = 0;
+      } catch (_) {}
+      audio.removeAttribute('src');
+      audio.load();
+
       if (state.currentObjectUrl) {
         URL.revokeObjectURL(state.currentObjectUrl);
         state.currentObjectUrl = null;
       }
-      state.currentTrack = null;
-      state.currentTrackIndex = -1;
-      state.currentPlaylist = [];
-      state.preparedShareFile = null;
+
+      dom.currentTimeText.textContent = '0:00';
+      dom.durationText.textContent = '0:00';
+      dom.seekSlider.value = '0';
+      dom.seekSlider.max = '100';
+
+      releaseWakeLock();
       updatePlayPauseUi();
+      clearMediaSession();
+      renderResumeCard();
     }
 
     // =========================================================================
@@ -3595,13 +3727,22 @@
       const clientId = getEffectiveClientId();
       if (!clientId) {
         if (!isAutoSync) {
-          const openNow = await showDialog({
-            title: 'Google連携の設定が必要です',
-            message: '「⚙️ 設定」画面で Google クライアントID を入力すると、Googleドライブから曲を取り込めるようになります。\n\n今すぐ設定画面を開きますか？',
-            confirmText: '設定を開く',
-            cancelText: 'あとで'
-          });
-          if (openNow) openSettingsModal();
+          const settingsAlreadyOpen = !dom.settingsModal.classList.contains('hidden');
+          if (settingsAlreadyOpen) {
+            await showDialog({
+              title: 'Google連携の設定が必要です',
+              message: 'この設定画面の「☁️ Googleドライブ連携」で Google クライアントID を入力して保存してください。',
+              confirmText: 'わかりました'
+            });
+          } else {
+            const openNow = await showDialog({
+              title: 'Google連携の設定が必要です',
+              message: '「⚙️ 設定」画面で Google クライアントID を入力すると、Googleドライブから曲を取り込めるようになります。\n\n今すぐ設定画面を開きますか？',
+              confirmText: '設定を開く',
+              cancelText: 'あとで'
+            });
+            if (openNow) openSettingsModal();
+          }
         }
         return;
       }
@@ -3834,6 +3975,7 @@
         localStorage.setItem(STORAGE_KEYS.LAST_SYNC_AT, new Date().toISOString());
         updateLastSyncLabel();
         await refreshTrackIndex();
+        await refreshStorageInfo();
         updateSyncOverlay('完了しました！', '', 100);
         closeSyncOverlay();
 
@@ -3857,6 +3999,7 @@
       } catch (err) {
         closeSyncOverlay();
         await refreshTrackIndex();
+        await refreshStorageInfo();
 
         if (err && err.name === 'AbortError') {
           showToast('更新を中止しました（途中まで保存した曲はそのまま聴けます）。', 4000);
@@ -3958,6 +4101,7 @@
     function openSettingsModal() {
       dom.clientIdInput.value = getEffectiveClientId();
       populateLocalFolderSelect();
+      updateLastSyncLabel();
       updateSettingsAuthStatus();
       refreshStorageInfo();
       dom.settingsModal.classList.remove('hidden');
@@ -4114,7 +4258,12 @@
 
       // ホーム画面
       dom.btnOpenSettings.addEventListener('click', openSettingsModal);
-      dom.resumeCard.addEventListener('click', handleResumeTap);
+      dom.btnResumeMain.addEventListener('click', handleResumeTap);
+      dom.btnResumePlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleResumeTap();
+      });
+      dom.btnResumeStop.addEventListener('click', handleStopResume);
       dom.btnSyncDrive.addEventListener('click', () => runDriveSync({ isAutoSync: false }));
 
       dom.btnBannerAction.addEventListener('click', () => {
@@ -4242,11 +4391,13 @@
         updatePlayPauseUi();
         updateMediaSessionPosition();
         if (state.currentView === 'player') acquireWakeLock();
+        if (state.currentView === 'home') renderResumeCard();
       });
 
       audio.addEventListener('pause', () => {
         updatePlayPauseUi();
         saveLastPlayed(true);
+        if (state.currentView === 'home') renderResumeCard();
       });
 
       audio.addEventListener('ended', () => {
