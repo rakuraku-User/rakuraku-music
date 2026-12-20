@@ -1,0 +1,4394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="らくらく音楽">
+  <title>らくらく音楽</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-warm: #fcfaf5;
+      --border: #d8d0c4;
+      --border-strong: #bdb3a4;
+      --text: #1c1a17;
+      --text-sub: #4d4740;
+      --accent: #c93b3b;
+      --accent-hover: #b33030;
+      --accent-soft: #fff1f1;
+      --ok-bg: #e7f6ec;
+      --ok-text: #146635;
+      --ok-border: #8ad0a4;
+      --warn-bg: #fff3e0;
+      --warn-text: #8c4700;
+      --warn-border: #ebad54;
+      --danger-bg: #fdecec;
+      --danger-text: #9e1c1c;
+      --danger-border: #e58a8a;
+      --shadow-sm: 0 2px 6px rgba(34, 28, 20, 0.08);
+      --shadow-md: 0 6px 18px rgba(34, 28, 20, 0.14);
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --lyrics-font-size: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(201, 59, 59, 0.14);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      min-height: 48px;
+      min-width: 48px;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #1c5fb8;
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-root {
+      width: 100%;
+      max-width: 600px;
+      height: 100dvh;
+      height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    @supports (height: 100dvh) {
+      .app-root {
+        height: 100dvh;
+      }
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* ========== HOME VIEW ========== */
+    .home-header {
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .home-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+    }
+
+    .app-logo-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #d94848;
+      color: #ffffff;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      border: 1.5px solid transparent;
+    }
+
+    .status-badge.online {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .status-badge.offline {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .btn-header-settings {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 16px;
+      min-height: 50px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-header-settings:active {
+      background: #e9e3d8;
+    }
+
+    .home-main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Notice / Reconnect banner */
+    .notice-banner {
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notice-banner-text {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--warn-text);
+      line-height: 1.45;
+    }
+
+    .notice-banner-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-banner-primary {
+      flex: 1;
+      min-width: 160px;
+      min-height: 50px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #b85d00;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .btn-banner-close {
+      min-height: 50px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Resume Card */
+    .resume-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2.5px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .resume-card:active {
+      background: var(--accent-soft);
+    }
+
+    .resume-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .resume-kicker {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .resume-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .resume-meta {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .resume-play-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Folder Buttons */
+    .section-heading {
+      margin: 2px 2px -4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .folder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .folder-btn {
+      width: 100%;
+      min-height: 78px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--folder-bg, #ffffff);
+      border: 2.5px solid var(--folder-border, var(--border));
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .folder-btn:active {
+      filter: brightness(0.95);
+    }
+
+    .folder-icon-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--folder-color, #d94848);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .folder-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .folder-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .folder-num-badge {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--folder-color, #d94848);
+      padding: 1px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .folder-display-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-exact-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .folder-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .folder-count-badge {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--folder-color, var(--text));
+      background: #ffffff;
+      border: 2px solid var(--folder-border, var(--border));
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .folder-arrow {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--folder-color, var(--text));
+    }
+
+    /* Home Footer Sync Bar */
+    .home-footer {
+      padding: 12px 16px calc(14px + var(--safe-bottom));
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-sync-large {
+      width: 100%;
+      min-height: 62px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 10px rgba(201, 59, 59, 0.28);
+    }
+
+    .btn-sync-large:active {
+      background: var(--accent-hover);
+    }
+
+    .btn-sync-large:disabled {
+      background: #9f9890;
+      box-shadow: none;
+    }
+
+    .last-sync-text {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* ========== PLAYER VIEW ========== */
+    .player-header {
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .player-header-center {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .player-folder-pill {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    .player-index-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track-info-bar {
+      padding: 10px 16px 8px;
+      background: var(--surface-warm);
+      border-bottom: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .track-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .track-sub-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .track-artist {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-sub);
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lyrics-size-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lyrics-size-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-right: 2px;
+    }
+
+    .btn-font-step {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .btn-font-step:disabled {
+      opacity: 0.4;
+    }
+
+    /* Lyrics Viewport */
+    .lyrics-wrapper {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: var(--bg);
+    }
+
+    .lyrics-container {
+      position: relative;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 14px 48px;
+    }
+
+    .lyric-line {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+      border-radius: 14px;
+      text-align: left;
+      font-size: var(--lyrics-font-size);
+      font-weight: 600;
+      line-height: 1.55;
+      color: #464038;
+      background: transparent;
+      border-left: 5px solid transparent;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      display: block;
+      word-break: break-word;
+    }
+
+    .lyric-line:active {
+      background: #ebe4d8;
+    }
+
+    .lyric-line.is-active {
+      background: #fff5d6;
+      color: #141210;
+      font-weight: 800;
+      border-left-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(170, 120, 20, 0.16);
+    }
+
+    .lyric-line.is-past {
+      color: #6b645c;
+    }
+
+    .lyrics-plain {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: var(--lyrics-font-size);
+      font-weight: 600;
+      line-height: 1.7;
+      color: var(--text);
+      padding: 6px 6px 32px;
+    }
+
+    .lyrics-empty {
+      height: 100%;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-sub);
+      padding: 24px;
+      gap: 10px;
+    }
+
+    .lyrics-empty-icon {
+      font-size: 46px;
+    }
+
+    .lyrics-empty-text {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .lyrics-intro-hint {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 6px 12px 12px;
+    }
+
+    .btn-return-lyric {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 5;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: #1c5fb8;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Player Controls Footer */
+    .player-controls {
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 10px 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .seek-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .seek-slider {
+      width: 100%;
+      height: 36px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
+
+    .main-transport {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .btn-transport {
+      min-height: 58px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+
+    .btn-transport-play {
+      min-height: 62px;
+      border-radius: 18px;
+      background: var(--accent);
+      border: 2px solid var(--accent);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(201, 59, 59, 0.28);
+    }
+
+    .btn-transport-play:active {
+      background: var(--accent-hover);
+    }
+
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-sub-action {
+      min-height: 50px;
+      border-radius: 14px;
+      background: var(--surface-warm);
+      border: 2px solid var(--border-strong);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+    }
+
+    .btn-sub-action.is-repeat-one {
+      background: #e8f1ff;
+      border-color: #1c5fb8;
+      color: #144991;
+    }
+
+    .btn-sub-action.btn-share {
+      background: #edf9f0;
+      border-color: #218c4a;
+      color: #12592d;
+    }
+
+    /* ========== DRAWERS & MODALS ========== */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 18, 15, 0.56);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 600px;
+      max-height: 88dvh;
+      max-height: 88vh;
+      background: var(--bg);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    @supports (max-height: 88dvh) {
+      .sheet-panel {
+        max-height: 88dvh;
+      }
+    }
+
+    .sheet-header {
+      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-sheet-close {
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      font-size: 17px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px calc(22px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Playlist items */
+    .playlist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .playlist-item {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+    }
+
+    .playlist-item.is-current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .playlist-select-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 54px;
+      padding: 8px 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .playlist-num {
+      width: 34px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .playlist-item.is-current .playlist-num {
+      color: var(--accent);
+    }
+
+    .playlist-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .playlist-track-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .playlist-track-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-local-delete {
+      min-width: 68px;
+      min-height: 48px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Settings Cards */
+    .settings-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .settings-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 140px;
+      min-height: 52px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 140px;
+      min-height: 52px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 18px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .safe-note-box {
+      background: #f0f6ff;
+      border: 2px solid #9ec2f2;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #144991;
+      line-height: 1.5;
+    }
+
+    .storage-bar-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: #e5dfd5;
+      overflow: hidden;
+    }
+
+    .storage-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #1c5fb8;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .storage-stats-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ========== SYNC PROGRESS & CONFIRM MODALS ========== */
+    .center-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(20, 18, 15, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .center-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-message {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .sync-detail {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-sub);
+      word-break: break-word;
+      min-height: 24px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: #e7e1d6;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .progress-percent {
+      text-align: right;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      margin-top: -6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(26px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 100;
+      width: calc(100% - 32px);
+      max-width: 520px;
+      background: #23201c;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <!-- ========== ホーム画面 ========== -->
+    <section id="homeView" class="view" aria-label="ホーム画面">
+      <header class="home-header">
+        <div class="home-title-group">
+          <h1 class="app-title">
+            <span class="app-logo-dot" aria-hidden="true">♫</span>
+            <span>らくらく音楽</span>
+          </h1>
+          <div id="networkBadge" class="status-badge online" role="status" aria-live="polite">
+            <span id="networkBadgeText">🟢 オンライン</span>
+          </div>
+        </div>
+        <button id="btnOpenSettings" class="btn-header-settings" type="button" aria-label="設定を開く">
+          ⚙️ 設定
+        </button>
+      </header>
+
+      <main class="home-main">
+        <!-- 再接続案内・自動更新案内バナー -->
+        <div id="reconnectBanner" class="notice-banner hidden" role="alert">
+          <p id="reconnectBannerText" class="notice-banner-text"></p>
+          <div class="notice-banner-actions">
+            <button id="btnBannerAction" class="btn-banner-primary" type="button">🔗 Googleに再接続する</button>
+            <button id="btnBannerDismiss" class="btn-banner-close" type="button">とじる</button>
+          </div>
+        </div>
+
+        <!-- 前回聴いていた曲に戻るカード -->
+        <button id="resumeCard" class="resume-card hidden" type="button">
+          <span class="resume-body">
+            <span id="resumeKicker" class="resume-kicker">▶ 前回聴いていた曲に戻る</span>
+            <span id="resumeTitle" class="resume-title">曲名</span>
+            <span id="resumeMeta" class="resume-meta">フォルダ ・ 0:00</span>
+          </span>
+          <span class="resume-play-pill" aria-hidden="true">▶</span>
+        </button>
+
+        <p class="section-heading">聴きたいフォルダを押してください</p>
+        <div id="folderList" class="folder-list"></div>
+      </main>
+
+      <footer class="home-footer">
+        <button id="btnSyncDrive" class="btn-sync-large" type="button">
+          🔄 曲を更新する
+        </button>
+        <div id="lastSyncText" class="last-sync-text">最終更新：まだ更新していません</div>
+      </footer>
+    </section>
+
+    <!-- ========== 再生画面 ========== -->
+    <section id="playerView" class="view hidden" aria-label="再生画面">
+      <header class="player-header">
+        <button id="btnBackHome" class="btn-nav" type="button">← もどる</button>
+        <div class="player-header-center">
+          <span id="playerFolderPill" class="player-folder-pill">カラオケ</span>
+          <span id="playerIndexLabel" class="player-index-label">1 / 1 曲</span>
+        </div>
+        <button id="btnOpenPlaylist" class="btn-nav" type="button">📋 曲一覧</button>
+      </header>
+
+      <div class="track-info-bar">
+        <h2 id="playerTrackTitle" class="track-title">曲名</h2>
+        <div class="track-sub-row">
+          <div id="playerTrackArtist" class="track-artist"></div>
+          <div class="lyrics-size-controls" aria-label="歌詞の文字サイズ">
+            <span id="lyricsSizeLabel" class="lyrics-size-label">文字:中</span>
+            <button id="btnFontSmaller" class="btn-font-step" type="button" aria-label="文字を小さくする">小</button>
+            <button id="btnFontLarger" class="btn-font-step" type="button" aria-label="文字を大きくする">大</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lyrics-wrapper">
+        <div id="lyricsContainer" class="lyrics-container" aria-label="歌詞表示"></div>
+        <button id="btnReturnLyric" class="btn-return-lyric hidden" type="button">
+          📍 いまの歌詞へ戻る
+        </button>
+      </div>
+
+      <div class="player-controls">
+        <div class="seek-section">
+          <input id="seekSlider" class="seek-slider" type="range" min="0" max="100" step="0.1" value="0" aria-label="再生位置">
+          <div class="time-row">
+            <span id="currentTimeText">0:00</span>
+            <span id="durationText">0:00</span>
+          </div>
+        </div>
+
+        <div class="main-transport">
+          <button id="btnPrevTrack" class="btn-transport" type="button">⏮ 前の曲</button>
+          <button id="btnPlayPause" class="btn-transport btn-transport-play" type="button">▶ 再生</button>
+          <button id="btnNextTrack" class="btn-transport" type="button">⏭ 次の曲</button>
+        </div>
+
+        <div class="sub-actions">
+          <button id="btnRepeatMode" class="btn-sub-action" type="button">🔁 連続再生</button>
+          <button id="btnShareTrack" class="btn-sub-action btn-share" type="button">📤 保存・LINE送信</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 単一の audio 要素を全曲で再利用（iOS / AirPods Pro 連続再生安定化） -->
+    <audio id="audioPlayer" playsinline preload="auto"></audio>
+
+    <!-- ========== 曲一覧ドロワー ========== -->
+    <div id="playlistDrawer" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="playlistDrawerTitle">
+      <div class="sheet-panel">
+        <div class="sheet-header">
+          <h3 id="playlistDrawerTitle" class="sheet-title">曲一覧</h3>
+          <button id="btnClosePlaylist" class="btn-sheet-close" type="button">✕ とじる</button>
+        </div>
+        <div class="sheet-body">
+          <div id="playlistList" class="playlist-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 設定モーダル ========== -->
+    <div id="settingsModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="sheet-panel">
+        <div class="sheet-header">
+          <h3 id="settingsModalTitle" class="sheet-title">⚙️ 設定</h3>
+          <button id="btnCloseSettings" class="btn-sheet-close" type="button">✕ とじる</button>
+        </div>
+        <div class="sheet-body">
+          <!-- Googleドライブ連携 -->
+          <div class="settings-card">
+            <h4 class="settings-card-title">☁️ Googleドライブ連携</h4>
+            <p class="settings-desc">
+              Googleドライブの5フォルダ（01_カラオケ／02_お気に入り／03_オリコン／04_演歌と歌謡／05_アルバム）から曲を自動で取り込みます。<br>
+              ※ クライアントIDのみで読み取り専用接続します（秘密鍵やパスワードは保存しません）。
+            </p>
+            <div>
+              <label class="field-label" for="clientIdInput">Google クライアントID（Client ID）</label>
+              <input id="clientIdInput" class="text-input" type="text" placeholder="例: 1234567890-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+            </div>
+            <div id="driveAuthStatusText" class="settings-desc">状態：未設定</div>
+            <div class="btn-row">
+              <button id="btnSaveClientId" class="btn-primary" type="button">💾 IDを保存</button>
+              <button id="btnConnectGoogle" class="btn-secondary" type="button">🔗 Googleに接続</button>
+            </div>
+            <button id="btnDisconnectGoogle" class="btn-secondary hidden" type="button">🔌 接続を解除する</button>
+          </div>
+
+          <!-- ローカルMP3選択（Googleドライブ未接続でも試せる） -->
+          <div class="settings-card">
+            <h4 class="settings-card-title">📂 端末から曲を追加（お試し用）</h4>
+            <p class="settings-desc">
+              Googleドライブにつながなくても、iPhoneやPCの中にある MP3 ファイルを選んで再生できます。<br>
+              同じ名前の LRC 歌詞ファイルを一緒に選ぶと、歌詞も自動で表示されます。
+            </p>
+            <div>
+              <label class="field-label" for="localFolderSelect">追加先のフォルダ</label>
+              <select id="localFolderSelect" class="select-input"></select>
+            </div>
+            <input id="localFileInput" type="file" multiple class="hidden">
+            <button id="btnPickLocalFiles" class="btn-primary" type="button">📂 MP3ファイルを選ぶ</button>
+          </div>
+
+          <!-- 端末保存容量 -->
+          <div class="settings-card">
+            <h4 class="settings-card-title">💾 端末の保存容量</h4>
+            <div id="storageStatsText" class="storage-stats-text">計算しています…</div>
+            <div class="storage-bar-track" aria-hidden="true">
+              <div id="storageBarFill" class="storage-bar-fill"></div>
+            </div>
+            <p id="storagePersistText" class="settings-desc"></p>
+          </div>
+
+          <!-- 保存済みデータ全削除 -->
+          <div class="settings-card">
+            <h4 class="settings-card-title">🗑 保存済みデータの削除</h4>
+            <div class="safe-note-box">
+              ※ 端末の中に保存された曲のコピーだけを削除します。<br>
+              Googleドライブにある元のファイルは一切消えませんのでご安心ください。
+            </div>
+            <button id="btnClearAllData" class="btn-danger" type="button">🗑 保存済みの曲をすべて削除する</button>
+          </div>
+
+          <!-- 自動更新URLヒント -->
+          <div class="settings-card">
+            <h4 class="settings-card-title">ℹ️ 便利な使い方</h4>
+            <p class="settings-desc">
+              iPhoneの「ショートカット」アプリから、末尾に <code>?autosync=1</code> を付けたURLを開くと、起動時に自動で曲の更新チェックを行います。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 進捗オーバーレイ ========== -->
+    <div id="syncOverlay" class="center-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="center-modal-card">
+        <h3 id="syncModalTitle" class="modal-title">🔄 曲を更新しています</h3>
+        <p id="syncStatusText" class="modal-message">準備しています…</p>
+        <p id="syncDetailText" class="sync-detail"></p>
+        <div class="progress-track">
+          <div id="syncProgressFill" class="progress-fill"></div>
+        </div>
+        <div id="syncProgressPercent" class="progress-percent">0%</div>
+        <button id="btnCancelSync" class="btn-secondary" type="button">⏹ 中止する</button>
+      </div>
+    </div>
+
+    <!-- ========== 確認・案内ダイアログ ========== -->
+    <div id="dialogModal" class="center-modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="center-modal-card">
+        <h3 id="dialogTitle" class="modal-title">確認</h3>
+        <p id="dialogMessage" class="modal-message"></p>
+        <div id="dialogButtons" class="btn-row"></div>
+      </div>
+    </div>
+
+    <!-- ========== トースト通知 ========== -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. 基本設定（CONFIG）
+    //    CLIENT_ID が空欄のままでも、アプリ右上の「⚙️ 設定」画面から入力・保存できます。
+    // =========================================================================
+    const CONFIG = {
+      CLIENT_ID: '',
+      DRIVE_SCOPE: 'https://www.googleapis.com/auth/drive.readonly',
+      MAX_FOLDER_DEPTH: 2,
+      MANUAL_SCROLL_PAUSE_MS: 4000,
+      FONT_SIZES: [
+        { label: '小', px: 19 },
+        { label: '中', px: 24 },
+        { label: '大', px: 30 }
+      ],
+      FOLDERS: [
+        {
+          key: '01_カラオケ',
+          num: '01',
+          displayName: 'カラオケ',
+          emoji: '🎤',
+          color: '#c93b3b',
+          bg: '#fff3f3',
+          border: '#e57373'
+        },
+        {
+          key: '02_お気に入り',
+          num: '02',
+          displayName: 'お気に入り',
+          emoji: '⭐',
+          color: '#b85d00',
+          bg: '#fff8ec',
+          border: '#e59a3a'
+        },
+        {
+          key: '03_オリコン',
+          num: '03',
+          displayName: 'オリコン',
+          emoji: '💿',
+          color: '#1c5fb8',
+          bg: '#eff6ff',
+          border: '#5a94e0'
+        },
+        {
+          key: '04_演歌と歌謡',
+          num: '04',
+          displayName: '演歌と歌謡',
+          emoji: '🏮',
+          color: '#763894',
+          bg: '#f9f2fc',
+          border: '#a567c4'
+        },
+        {
+          key: '05_アルバム',
+          num: '05',
+          displayName: 'アルバム',
+          emoji: '📀',
+          color: '#1e734b',
+          bg: '#eefaf3',
+          border: '#49a87a'
+        }
+      ]
+    };
+
+    const STORAGE_KEYS = {
+      CLIENT_ID: 'rakuraku_client_id_v1',
+      LAST_SYNC_AT: 'rakuraku_last_sync_at_v1',
+      LAST_PLAYED: 'rakuraku_last_played_v1',
+      FONT_IDX: 'rakuraku_lyrics_font_idx_v1',
+      REPEAT_MODE: 'rakuraku_repeat_mode_v1',
+      WAS_CONNECTED: 'rakuraku_drive_was_connected_v1',
+      LOCAL_FOLDER: 'rakuraku_local_target_folder_v1'
+    };
+
+    const JA_COLLATOR = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' });
+
+    // =========================================================================
+    // 2. IndexedDB 管理（tracks メタデータ / blobs 音声バイナリ の2ストア分離）
+    // =========================================================================
+    const MusicDB = (() => {
+      const DB_NAME = 'rakuraku_music_db';
+      const DB_VERSION = 1;
+      let dbPromise = null;
+
+      function open() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains('tracks')) {
+              const trackStore = db.createObjectStore('tracks', { keyPath: 'id' });
+              trackStore.createIndex('by_folder', 'folderKey', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('blobs')) {
+              db.createObjectStore('blobs', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => {
+            dbPromise = null;
+            reject(req.error || new Error('データベースを開けませんでした'));
+          };
+        });
+        return dbPromise;
+      }
+
+      async function getAllTracks() {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('tracks', 'readonly');
+          const req = tx.objectStore('tracks').getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function getTrack(id) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('tracks', 'readonly');
+          const req = tx.objectStore('tracks').get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function getBlob(id) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('blobs', 'readonly');
+          const req = tx.objectStore('blobs').get(id);
+          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function putTrackWithBlob(trackMeta, blob) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(['tracks', 'blobs'], 'readwrite');
+          tx.objectStore('tracks').put(trackMeta);
+          tx.objectStore('blobs').put({
+            id: trackMeta.id,
+            blob: blob,
+            mimeType: 'audio/mpeg'
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error('保存に失敗しました'));
+          tx.onabort = () => reject(tx.error || new Error('保存が中断されました'));
+        });
+      }
+
+      async function putTrackMeta(trackMeta) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('tracks', 'readwrite');
+          tx.objectStore('tracks').put(trackMeta);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function deleteTrack(id) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(['tracks', 'blobs'], 'readwrite');
+          tx.objectStore('tracks').delete(id);
+          tx.objectStore('blobs').delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function clearAll() {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(['tracks', 'blobs'], 'readwrite');
+          tx.objectStore('tracks').clear();
+          tx.objectStore('blobs').clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function requestPersistence() {
+        try {
+          if (navigator.storage && typeof navigator.storage.persist === 'function') {
+            return await navigator.storage.persist();
+          }
+        } catch (_) {
+          // 非対応環境では無視
+        }
+        return false;
+      }
+
+      return {
+        open,
+        getAllTracks,
+        getTrack,
+        getBlob,
+        putTrackWithBlob,
+        putTrackMeta,
+        deleteTrack,
+        clearAll,
+        requestPersistence
+      };
+    })();
+
+    // =========================================================================
+    // 3. 自前 ID3v2 (v2.2/v2.3/v2.4) + ID3v1 + LRC 歌詞パーサー（外部ライブラリ不要）
+    // =========================================================================
+    const LyricsID3Parser = (() => {
+      function safeDecode(bytes, encoding, fatal) {
+        try {
+          const decoder = new TextDecoder(encoding, { fatal: Boolean(fatal) });
+          return decoder.decode(bytes);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function stripTrailingNulls(str) {
+        return str.replace(/\u0000+$/g, '').replace(/^\uFEFF/, '');
+      }
+
+      function unsyncBytes(bytes) {
+        const out = [];
+        for (let i = 0; i < bytes.length; i++) {
+          const b = bytes[i];
+          out.push(b);
+          if (b === 0xFF && i + 1 < bytes.length && bytes[i + 1] === 0x00) {
+            i++;
+          }
+        }
+        return new Uint8Array(out);
+      }
+
+      function readSyncsafeInt(bytes, offset) {
+        return (
+          ((bytes[offset] & 0x7F) << 21) |
+          ((bytes[offset + 1] & 0x7F) << 14) |
+          ((bytes[offset + 2] & 0x7F) << 7) |
+          (bytes[offset + 3] & 0x7F)
+        ) >>> 0;
+      }
+
+      function readUint32BE(bytes, offset) {
+        return (
+          (bytes[offset] << 24) |
+          (bytes[offset + 1] << 16) |
+          (bytes[offset + 2] << 8) |
+          bytes[offset + 3]
+        ) >>> 0;
+      }
+
+      function readUint24BE(bytes, offset) {
+        return (
+          (bytes[offset] << 16) |
+          (bytes[offset + 1] << 8) |
+          bytes[offset + 2]
+        ) >>> 0;
+      }
+
+      function isAsciiOnly(bytes) {
+        for (let i = 0; i < bytes.length; i++) {
+          if (bytes[i] >= 0x80) return false;
+        }
+        return true;
+      }
+
+      function guessUtf16Endian(bytes) {
+        if (bytes.length >= 2) {
+          if (bytes[0] === 0xFF && bytes[1] === 0xFE) {
+            return { encoding: 'utf-16le', slice: bytes.subarray(2) };
+          }
+          if (bytes[0] === 0xFE && bytes[1] === 0xFF) {
+            return { encoding: 'utf-16be', slice: bytes.subarray(2) };
+          }
+        }
+        // BOM欠落時は偶数/奇数バイトの0分布でLE/BEを推定
+        let evenZeros = 0;
+        let oddZeros = 0;
+        const limit = Math.min(bytes.length, 64);
+        for (let i = 0; i < limit; i++) {
+          if (bytes[i] === 0x00) {
+            if (i % 2 === 0) evenZeros++;
+            else oddZeros++;
+          }
+        }
+        return {
+          encoding: oddZeros >= evenZeros ? 'utf-16le' : 'utf-16be',
+          slice: bytes
+        };
+      }
+
+      function decodeSmartJapanese(bytes) {
+        // 先頭BOMチェック
+        if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+          return stripTrailingNulls(safeDecode(bytes.subarray(3), 'utf-8', false) || '');
+        }
+        if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+          return stripTrailingNulls(safeDecode(bytes.subarray(2), 'utf-16le', false) || '');
+        }
+        if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+          return stripTrailingNulls(safeDecode(bytes.subarray(2), 'utf-16be', false) || '');
+        }
+        if (isAsciiOnly(bytes)) {
+          return stripTrailingNulls(safeDecode(bytes, 'utf-8', false) || '');
+        }
+        const utf8Strict = safeDecode(bytes, 'utf-8', true);
+        if (utf8Strict !== null) {
+          return stripTrailingNulls(utf8Strict);
+        }
+        const sjis = safeDecode(bytes, 'shift_jis', false);
+        if (sjis !== null) {
+          return stripTrailingNulls(sjis);
+        }
+        return stripTrailingNulls(safeDecode(bytes, 'iso-8859-1', false) || '');
+      }
+
+      function decodeId3Text(bytes, encodingByte) {
+        if (!bytes || bytes.length === 0) return '';
+        if (encodingByte === 0x03) {
+          const utf8 = safeDecode(bytes, 'utf-8', false);
+          return stripTrailingNulls(utf8 || '');
+        }
+        if (encodingByte === 0x01) {
+          const info = guessUtf16Endian(bytes);
+          const text = safeDecode(info.slice, info.encoding, false);
+          return stripTrailingNulls(text || '');
+        }
+        if (encodingByte === 0x02) {
+          const text = safeDecode(bytes, 'utf-16be', false);
+          return stripTrailingNulls(text || '');
+        }
+        // encodingByte === 0x00 (ISO-8859-1仕様だが日本語MP3ではShift-JISやUTF-8が多い)
+        return decodeSmartJapanese(bytes);
+      }
+
+      function findNullTerminator(bytes, start, isUtf16) {
+        if (isUtf16) {
+          for (let i = start; i + 1 < bytes.length; i += 2) {
+            if (bytes[i] === 0x00 && bytes[i + 1] === 0x00) {
+              return { end: i, next: i + 2 };
+            }
+          }
+          return { end: bytes.length, next: bytes.length };
+        }
+        for (let i = start; i < bytes.length; i++) {
+          if (bytes[i] === 0x00) {
+            return { end: i, next: i + 1 };
+          }
+        }
+        return { end: bytes.length, next: bytes.length };
+      }
+
+      function isValidFrameId(bytes, offset, length) {
+        if (offset + length > bytes.length) return false;
+        for (let i = 0; i < length; i++) {
+          const c = bytes[offset + i];
+          const ok = (c >= 0x41 && c <= 0x5A) || (c >= 0x30 && c <= 0x39);
+          if (!ok) return false;
+        }
+        return true;
+      }
+
+      function readAscii(bytes, offset, length) {
+        let s = '';
+        for (let i = 0; i < length; i++) {
+          s += String.fromCharCode(bytes[offset + i]);
+        }
+        return s;
+      }
+
+      function parseUsltPayload(data) {
+        if (data.length < 5) return null;
+        const enc = data[0];
+        const lang = readAscii(data, 1, 3).toLowerCase();
+        const isUtf16 = enc === 0x01 || enc === 0x02;
+        const descPos = findNullTerminator(data, 4, isUtf16);
+        const lyricsBytes = data.subarray(descPos.next);
+        const text = decodeId3Text(lyricsBytes, enc).replace(/\r\n?/g, '\n').trim();
+        if (!text) return null;
+        return { lang, text };
+      }
+
+      function parseSyltPayload(data) {
+        if (data.length < 7) return null;
+        const enc = data[0];
+        const lang = readAscii(data, 1, 3).toLowerCase();
+        const tsFormat = data[4]; // 1: MPEG frames, 2: milliseconds
+        const isUtf16 = enc === 0x01 || enc === 0x02;
+        const descPos = findNullTerminator(data, 6, isUtf16);
+        if (tsFormat !== 2) return null;
+
+        let pos = descPos.next;
+        const rawEntries = [];
+        while (pos < data.length) {
+          const term = findNullTerminator(data, pos, isUtf16);
+          if (term.next + 4 > data.length) break;
+          const textBytes = data.subarray(pos, term.end);
+          const timeMs = readUint32BE(data, term.next);
+          const segment = decodeId3Text(textBytes, enc);
+          rawEntries.push({ time: timeMs / 1000, text: segment });
+          pos = term.next + 4;
+        }
+
+        if (rawEntries.length === 0) return null;
+
+        // 改行単位のSYLTや音節単位のSYLTを自然な行単位にまとめる
+        const lines = [];
+        let currentLine = null;
+        for (const item of rawEntries) {
+          const normalized = item.text.replace(/\r\n?/g, '\n');
+          const startsNewLine = normalized.startsWith('\n') || currentLine === null;
+          const cleaned = normalized.replace(/^\n+|\n+$/g, '');
+          if (startsNewLine) {
+            if (currentLine && currentLine.text.trim()) {
+              lines.push(currentLine);
+            }
+            currentLine = { time: item.time, text: cleaned };
+          } else {
+            currentLine.text += cleaned;
+          }
+          if (normalized.endsWith('\n') && currentLine && currentLine.text.trim()) {
+            lines.push(currentLine);
+            currentLine = null;
+          }
+        }
+        if (currentLine && currentLine.text.trim()) {
+          lines.push(currentLine);
+        }
+
+        const cleanedLines = lines
+          .map((l) => ({ time: Math.max(0, l.time), text: l.text.trim() }))
+          .filter((l) => l.text.length > 0)
+          .sort((a, b) => a.time - b.time);
+
+        if (cleanedLines.length === 0) return null;
+        return { lang, lines: cleanedLines };
+      }
+
+      function parseID3v2(arrayBuffer) {
+        const result = {
+          title: '',
+          artist: '',
+          uslt: '',
+          sylt: null
+        };
+        const bytes = new Uint8Array(arrayBuffer);
+        if (bytes.length < 10 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) {
+          return result;
+        }
+
+        const major = bytes[3];
+        if (major < 2 || major > 4) {
+          return result;
+        }
+        const headerFlags = bytes[5];
+        const tagSize = readSyncsafeInt(bytes, 6);
+        const tagEnd = Math.min(bytes.length, 10 + tagSize);
+        let tagData = bytes.subarray(10, tagEnd);
+
+        const hasGlobalUnsync = (headerFlags & 0x80) !== 0;
+        const hasExtHeader = (headerFlags & 0x40) !== 0;
+
+        // ID3v2.2 / v2.3 ではタグ本体全体に非同期化が適用される
+        if (hasGlobalUnsync && major < 4) {
+          tagData = unsyncBytes(tagData);
+        }
+
+        let offset = 0;
+        if (hasExtHeader && major >= 3 && tagData.length >= 4) {
+          if (major === 3) {
+            const extSize = readUint32BE(tagData, 0);
+            offset = 4 + extSize;
+          } else {
+            const extSize = readSyncsafeInt(tagData, 0);
+            offset = Math.max(4, extSize);
+          }
+        }
+
+        const usltCandidates = [];
+        const syltCandidates = [];
+
+        while (offset < tagData.length) {
+          if (tagData[offset] === 0x00) break; // パディング領域到達
+
+          let frameId = '';
+          let frameSize = 0;
+          let frameHeaderLen = 0;
+          let frameUnsync = false;
+          let hasDataLengthIndicator = false;
+
+          if (major === 2) {
+            if (offset + 6 > tagData.length) break;
+            if (!isValidFrameId(tagData, offset, 3)) break;
+            frameId = readAscii(tagData, offset, 3);
+            frameSize = readUint24BE(tagData, offset + 3);
+            frameHeaderLen = 6;
+          } else {
+            if (offset + 10 > tagData.length) break;
+            if (!isValidFrameId(tagData, offset, 4)) break;
+            frameId = readAscii(tagData, offset, 4);
+            if (major === 4) {
+              const syncSize = readSyncsafeInt(tagData, offset + 4);
+              const rawSize = readUint32BE(tagData, offset + 4);
+              // 一部ツールの非syncsafeなv2.4フレームサイズにも安全に対応
+              if (
+                rawSize !== syncSize &&
+                offset + 10 + syncSize <= tagData.length &&
+                offset + 10 + rawSize <= tagData.length
+              ) {
+                const syncNextOk =
+                  offset + 10 + syncSize === tagData.length ||
+                  tagData[offset + 10 + syncSize] === 0x00 ||
+                  isValidFrameId(tagData, offset + 10 + syncSize, 4);
+                const rawNextOk =
+                  offset + 10 + rawSize === tagData.length ||
+                  tagData[offset + 10 + rawSize] === 0x00 ||
+                  isValidFrameId(tagData, offset + 10 + rawSize, 4);
+                frameSize = !syncNextOk && rawNextOk ? rawSize : syncSize;
+              } else {
+                frameSize = syncSize;
+              }
+              const formatFlags = tagData[offset + 9];
+              frameUnsync = hasGlobalUnsync || (formatFlags & 0x02) !== 0;
+              hasDataLengthIndicator = (formatFlags & 0x01) !== 0;
+            } else {
+              frameSize = readUint32BE(tagData, offset + 4);
+            }
+            frameHeaderLen = 10;
+          }
+
+          if (frameSize <= 0 || offset + frameHeaderLen + frameSize > tagData.length) {
+            break;
+          }
+
+          let payload = tagData.subarray(offset + frameHeaderLen, offset + frameHeaderLen + frameSize);
+          offset += frameHeaderLen + frameSize;
+
+          if (major === 4 && hasDataLengthIndicator && payload.length >= 4) {
+            payload = payload.subarray(4);
+          }
+          if (major === 4 && frameUnsync) {
+            payload = unsyncBytes(payload);
+          }
+
+          if (frameId === 'TIT2' || frameId === 'TT2') {
+            if (payload.length >= 2) {
+              const val = decodeId3Text(payload.subarray(1), payload[0]).trim();
+              if (val) result.title = val;
+            }
+          } else if (frameId === 'TPE1' || frameId === 'TP1') {
+            if (payload.length >= 2) {
+              const val = decodeId3Text(payload.subarray(1), payload[0]).trim();
+              if (val) result.artist = val;
+            }
+          } else if (frameId === 'USLT' || frameId === 'ULT') {
+            const parsed = parseUsltPayload(payload);
+            if (parsed) usltCandidates.push(parsed);
+          } else if (frameId === 'SYLT' || frameId === 'SLT') {
+            const parsed = parseSyltPayload(payload);
+            if (parsed) syltCandidates.push(parsed);
+          }
+        }
+
+        if (syltCandidates.length > 0) {
+          const jpn = syltCandidates.find((c) => c.lang === 'jpn');
+          result.sylt = (jpn || syltCandidates[0]).lines;
+        }
+        if (usltCandidates.length > 0) {
+          const jpn = usltCandidates.find((c) => c.lang === 'jpn');
+          result.uslt = (jpn || usltCandidates[0]).text;
+        }
+
+        return result;
+      }
+
+      function parseID3v1(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        if (bytes.length < 128) return { title: '', artist: '' };
+        const base = bytes.length - 128;
+        if (bytes[base] !== 0x54 || bytes[base + 1] !== 0x41 || bytes[base + 2] !== 0x47) {
+          return { title: '', artist: '' };
+        }
+        const trimField = (start, len) => {
+          let end = start + len;
+          while (end > start && (bytes[end - 1] === 0x00 || bytes[end - 1] === 0x20)) {
+            end--;
+          }
+          return decodeSmartJapanese(bytes.subarray(start, end)).trim();
+        };
+        return {
+          title: trimField(base + 3, 30),
+          artist: trimField(base + 33, 30)
+        };
+      }
+
+      function parseLrcText(rawText) {
+        const normalized = String(rawText || '').replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+        const lines = normalized.split('\n');
+        let offsetMs = 0;
+        let metaTitle = '';
+        let metaArtist = '';
+        const timedEntries = [];
+        const timeTagRe = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+        const offsetRe = /^\[offset:\s*([+-]?\d+)\s*\]$/i;
+        const metaRe = /^\[(ti|ar|al|au|by|re|ve|length):\s*(.*?)\s*\]$/i;
+
+        for (const rawLine of lines) {
+          const trimmed = rawLine.trim();
+          if (!trimmed) continue;
+
+          const offMatch = trimmed.match(offsetRe);
+          if (offMatch) {
+            offsetMs = parseInt(offMatch[1], 10) || 0;
+            continue;
+          }
+
+          const metaMatch = trimmed.match(metaRe);
+          if (metaMatch) {
+            const key = metaMatch[1].toLowerCase();
+            const val = metaMatch[2].trim();
+            if (key === 'ti' && val) metaTitle = val;
+            if (key === 'ar' && val) metaArtist = val;
+            continue;
+          }
+
+          timeTagRe.lastIndex = 0;
+          const timestamps = [];
+          let m;
+          while ((m = timeTagRe.exec(trimmed)) !== null) {
+            const min = parseInt(m[1], 10) || 0;
+            const sec = parseInt(m[2], 10) || 0;
+            let frac = 0;
+            if (m[3]) {
+              if (m[3].length === 1) frac = parseInt(m[3], 10) / 10;
+              else if (m[3].length === 2) frac = parseInt(m[3], 10) / 100;
+              else frac = parseInt(m[3], 10) / 1000;
+            }
+            timestamps.push(min * 60 + sec + frac);
+          }
+
+          if (timestamps.length > 0) {
+            const textOnly = trimmed.replace(timeTagRe, '').trim();
+            for (const t of timestamps) {
+              timedEntries.push({ rawTime: t, text: textOnly });
+            }
+          }
+        }
+
+        if (timedEntries.length > 0) {
+          const synced = timedEntries
+            .map((entry) => ({
+              time: Math.max(0, entry.rawTime - offsetMs / 1000),
+              text: entry.text
+            }))
+            .filter((entry) => entry.text.length > 0)
+            .sort((a, b) => a.time - b.time);
+
+          if (synced.length > 0) {
+            return {
+              synced,
+              plainText: synced.map((s) => s.text).join('\n'),
+              metaTitle,
+              metaArtist
+            };
+          }
+        }
+
+        // タイムスタンプなし全文表示
+        const plain = normalized.trim();
+        return {
+          synced: null,
+          plainText: plain,
+          metaTitle,
+          metaArtist
+        };
+      }
+
+      function decodeLrcBytes(uint8Array) {
+        return decodeSmartJapanese(uint8Array);
+      }
+
+      function stripExtension(fileName) {
+        return String(fileName || '').replace(/\.[^.]+$/, '');
+      }
+
+      async function extractMetadata(blob, fileName, lrcBytes) {
+        const buffer = await blob.arrayBuffer();
+        const id3v2 = parseID3v2(buffer);
+        const id3v1 = (!id3v2.title || !id3v2.artist) ? parseID3v1(buffer) : { title: '', artist: '' };
+
+        let title = id3v2.title || id3v1.title || '';
+        let artist = id3v2.artist || id3v1.artist || '';
+        let lyricsSource = 'none';
+        let syncedLyrics = null;
+        let lyricsText = '';
+
+        if (id3v2.sylt && id3v2.sylt.length > 0) {
+          lyricsSource = 'id3_sylt';
+          syncedLyrics = id3v2.sylt;
+          lyricsText = id3v2.sylt.map((l) => l.text).join('\n');
+        } else if (id3v2.uslt) {
+          lyricsSource = 'id3_uslt';
+          const parsedUslt = parseLrcText(id3v2.uslt);
+          syncedLyrics = parsedUslt.synced;
+          lyricsText = parsedUslt.plainText || id3v2.uslt;
+          if (!title && parsedUslt.metaTitle) title = parsedUslt.metaTitle;
+          if (!artist && parsedUslt.metaArtist) artist = parsedUslt.metaArtist;
+        } else if (lrcBytes && lrcBytes.length > 0) {
+          const decodedLrc = decodeLrcBytes(lrcBytes);
+          const parsedLrc = parseLrcText(decodedLrc);
+          if (parsedLrc.synced || parsedLrc.plainText) {
+            lyricsSource = 'lrc';
+            syncedLyrics = parsedLrc.synced;
+            lyricsText = parsedLrc.plainText;
+            if (!title && parsedLrc.metaTitle) title = parsedLrc.metaTitle;
+            if (!artist && parsedLrc.metaArtist) artist = parsedLrc.metaArtist;
+          }
+        }
+
+        if (!title) {
+          title = stripExtension(fileName) || '無題の曲';
+        }
+
+        return {
+          title,
+          artist,
+          lyricsSource,
+          syncedLyrics,
+          lyricsText
+        };
+      }
+
+      return {
+        extractMetadata,
+        decodeLrcBytes,
+        parseLrcText,
+        stripExtension
+      };
+    })();
+
+    // =========================================================================
+    // 4. アプリ状態と DOM 参照
+    // =========================================================================
+    const state = {
+      allTracks: [],
+      tracksByFolder: new Map(),
+      currentView: 'home',
+      currentFolderKey: null,
+      currentPlaylist: [],
+      currentTrackIndex: -1,
+      currentTrack: null,
+      currentObjectUrl: null,
+      preparedShareFile: null,
+      repeatMode: localStorage.getItem(STORAGE_KEYS.REPEAT_MODE) === 'one' ? 'one' : 'all',
+      fontIdx: clampFontIdx(parseInt(localStorage.getItem(STORAGE_KEYS.FONT_IDX) || '1', 10)),
+      activeLyricIdx: -1,
+      manualScrollUntil: 0,
+      manualScrollTimer: null,
+      isSeeking: false,
+      wakeLock: null,
+      artworkCache: new Map(),
+      // Google Drive 認証（アクセストークンはメモリ内のみ保持）
+      accessToken: null,
+      tokenExpiresAt: 0,
+      isSyncing: false,
+      syncAbortController: null,
+      lastSavedPosAt: 0,
+      toastTimer: null
+    };
+
+    function clampFontIdx(idx) {
+      if (Number.isNaN(idx)) return 1;
+      return Math.max(0, Math.min(CONFIG.FONT_SIZES.length - 1, idx));
+    }
+
+    const dom = {
+      homeView: document.getElementById('homeView'),
+      playerView: document.getElementById('playerView'),
+      networkBadge: document.getElementById('networkBadge'),
+      networkBadgeText: document.getElementById('networkBadgeText'),
+      btnOpenSettings: document.getElementById('btnOpenSettings'),
+      reconnectBanner: document.getElementById('reconnectBanner'),
+      reconnectBannerText: document.getElementById('reconnectBannerText'),
+      btnBannerAction: document.getElementById('btnBannerAction'),
+      btnBannerDismiss: document.getElementById('btnBannerDismiss'),
+      resumeCard: document.getElementById('resumeCard'),
+      resumeKicker: document.getElementById('resumeKicker'),
+      resumeTitle: document.getElementById('resumeTitle'),
+      resumeMeta: document.getElementById('resumeMeta'),
+      folderList: document.getElementById('folderList'),
+      btnSyncDrive: document.getElementById('btnSyncDrive'),
+      lastSyncText: document.getElementById('lastSyncText'),
+      // Player
+      btnBackHome: document.getElementById('btnBackHome'),
+      playerFolderPill: document.getElementById('playerFolderPill'),
+      playerIndexLabel: document.getElementById('playerIndexLabel'),
+      btnOpenPlaylist: document.getElementById('btnOpenPlaylist'),
+      playerTrackTitle: document.getElementById('playerTrackTitle'),
+      playerTrackArtist: document.getElementById('playerTrackArtist'),
+      lyricsSizeLabel: document.getElementById('lyricsSizeLabel'),
+      btnFontSmaller: document.getElementById('btnFontSmaller'),
+      btnFontLarger: document.getElementById('btnFontLarger'),
+      lyricsContainer: document.getElementById('lyricsContainer'),
+      btnReturnLyric: document.getElementById('btnReturnLyric'),
+      seekSlider: document.getElementById('seekSlider'),
+      currentTimeText: document.getElementById('currentTimeText'),
+      durationText: document.getElementById('durationText'),
+      btnPrevTrack: document.getElementById('btnPrevTrack'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnNextTrack: document.getElementById('btnNextTrack'),
+      btnRepeatMode: document.getElementById('btnRepeatMode'),
+      btnShareTrack: document.getElementById('btnShareTrack'),
+      audioPlayer: document.getElementById('audioPlayer'),
+      // Playlist Drawer
+      playlistDrawer: document.getElementById('playlistDrawer'),
+      playlistDrawerTitle: document.getElementById('playlistDrawerTitle'),
+      btnClosePlaylist: document.getElementById('btnClosePlaylist'),
+      playlistList: document.getElementById('playlistList'),
+      // Settings Modal
+      settingsModal: document.getElementById('settingsModal'),
+      btnCloseSettings: document.getElementById('btnCloseSettings'),
+      clientIdInput: document.getElementById('clientIdInput'),
+      driveAuthStatusText: document.getElementById('driveAuthStatusText'),
+      btnSaveClientId: document.getElementById('btnSaveClientId'),
+      btnConnectGoogle: document.getElementById('btnConnectGoogle'),
+      btnDisconnectGoogle: document.getElementById('btnDisconnectGoogle'),
+      localFolderSelect: document.getElementById('localFolderSelect'),
+      localFileInput: document.getElementById('localFileInput'),
+      btnPickLocalFiles: document.getElementById('btnPickLocalFiles'),
+      storageStatsText: document.getElementById('storageStatsText'),
+      storageBarFill: document.getElementById('storageBarFill'),
+      storagePersistText: document.getElementById('storagePersistText'),
+      btnClearAllData: document.getElementById('btnClearAllData'),
+      // Sync Overlay
+      syncOverlay: document.getElementById('syncOverlay'),
+      syncModalTitle: document.getElementById('syncModalTitle'),
+      syncStatusText: document.getElementById('syncStatusText'),
+      syncDetailText: document.getElementById('syncDetailText'),
+      syncProgressFill: document.getElementById('syncProgressFill'),
+      syncProgressPercent: document.getElementById('syncProgressPercent'),
+      btnCancelSync: document.getElementById('btnCancelSync'),
+      // Dialog & Toast
+      dialogModal: document.getElementById('dialogModal'),
+      dialogTitle: document.getElementById('dialogTitle'),
+      dialogMessage: document.getElementById('dialogMessage'),
+      dialogButtons: document.getElementById('dialogButtons'),
+      toast: document.getElementById('toast')
+    };
+
+    // =========================================================================
+    // 5. ユーティリティ関数
+    // =========================================================================
+    function getFolderDef(folderKey) {
+      return CONFIG.FOLDERS.find((f) => f.key === folderKey) || CONFIG.FOLDERS[0];
+    }
+
+    function getEffectiveClientId() {
+      const saved = (localStorage.getItem(STORAGE_KEYS.CLIENT_ID) || '').trim();
+      return saved || (CONFIG.CLIENT_ID || '').trim();
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB';
+      if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(0)} KB`;
+      }
+      if (bytes < 1024 * 1024 * 1024) {
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function formatDateTime(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const h = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${y}/${mo}/${day} ${h}:${mi}`;
+    }
+
+    function showToast(message, durationMs = 3400) {
+      dom.toast.textContent = message;
+      dom.toast.classList.remove('hidden');
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        dom.toast.classList.add('hidden');
+      }, durationMs);
+    }
+
+    function showDialog({ title, message, confirmText = 'OK', cancelText = '', danger = false }) {
+      return new Promise((resolve) => {
+        dom.dialogTitle.textContent = title;
+        dom.dialogMessage.textContent = message;
+        dom.dialogButtons.innerHTML = '';
+
+        const close = (result) => {
+          dom.dialogModal.classList.add('hidden');
+          resolve(result);
+        };
+
+        if (cancelText) {
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'btn-secondary';
+          cancelBtn.textContent = cancelText;
+          cancelBtn.addEventListener('click', () => close(false));
+          dom.dialogButtons.appendChild(cancelBtn);
+        }
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = danger ? 'btn-danger' : 'btn-primary';
+        okBtn.textContent = confirmText;
+        okBtn.addEventListener('click', () => close(true));
+        dom.dialogButtons.appendChild(okBtn);
+
+        dom.dialogModal.classList.remove('hidden');
+      });
+    }
+
+    function showReconnectBanner(message, buttonLabel = '🔗 Googleに再接続する', actionType = 'reconnect') {
+      dom.reconnectBannerText.textContent = message;
+      dom.btnBannerAction.textContent = buttonLabel;
+      dom.btnBannerAction.dataset.action = actionType;
+      dom.reconnectBanner.classList.remove('hidden');
+    }
+
+    function hideReconnectBanner() {
+      dom.reconnectBanner.classList.add('hidden');
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      dom.networkBadge.classList.toggle('online', online);
+      dom.networkBadge.classList.toggle('offline', !online);
+      dom.networkBadgeText.textContent = online ? '🟢 オンライン' : '🟠 オフライン（保存済みの曲を再生できます）';
+    }
+
+    function updateLastSyncLabel() {
+      const last = localStorage.getItem(STORAGE_KEYS.LAST_SYNC_AT);
+      const formatted = formatDateTime(last);
+      dom.lastSyncText.textContent = formatted
+        ? `最終更新：${formatted}`
+        : '最終更新：まだ更新していません';
+    }
+
+    function applyLyricsFontSize() {
+      const item = CONFIG.FONT_SIZES[state.fontIdx] || CONFIG.FONT_SIZES[1];
+      document.documentElement.style.setProperty('--lyrics-font-size', `${item.px}px`);
+      dom.lyricsSizeLabel.textContent = `文字:${item.label}`;
+      dom.btnFontSmaller.disabled = state.fontIdx <= 0;
+      dom.btnFontLarger.disabled = state.fontIdx >= CONFIG.FONT_SIZES.length - 1;
+      localStorage.setItem(STORAGE_KEYS.FONT_IDX, String(state.fontIdx));
+    }
+
+    function updateRepeatButtonUi() {
+      if (state.repeatMode === 'one') {
+        dom.btnRepeatMode.textContent = '🔂 1曲くり返し';
+        dom.btnRepeatMode.classList.add('is-repeat-one');
+      } else {
+        dom.btnRepeatMode.textContent = '🔁 連続再生';
+        dom.btnRepeatMode.classList.remove('is-repeat-one');
+      }
+      localStorage.setItem(STORAGE_KEYS.REPEAT_MODE, state.repeatMode);
+    }
+
+    // =========================================================================
+    // 6. トラック一覧の読み込み・ホーム画面描画
+    // =========================================================================
+    function sortTracks(tracks) {
+      return [...tracks].sort((a, b) => {
+        const keyA = a.sortKey || `${a.subPath || ''}/${a.fileName || a.title || ''}`;
+        const keyB = b.sortKey || `${b.subPath || ''}/${b.fileName || b.title || ''}`;
+        return JA_COLLATOR.compare(keyA, keyB);
+      });
+    }
+
+    async function refreshTrackIndex() {
+      state.allTracks = await MusicDB.getAllTracks();
+      const map = new Map();
+      for (const folder of CONFIG.FOLDERS) {
+        map.set(folder.key, []);
+      }
+      for (const track of state.allTracks) {
+        const target = map.has(track.folderKey) ? track.folderKey : CONFIG.FOLDERS[0].key;
+        map.get(target).push(track);
+      }
+      for (const [k, list] of map.entries()) {
+        map.set(k, sortTracks(list));
+      }
+      state.tracksByFolder = map;
+      renderHomeFolders();
+      renderResumeCard();
+    }
+
+    function renderHomeFolders() {
+      dom.folderList.innerHTML = '';
+      for (const folder of CONFIG.FOLDERS) {
+        const list = state.tracksByFolder.get(folder.key) || [];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'folder-btn';
+        btn.style.setProperty('--folder-color', folder.color);
+        btn.style.setProperty('--folder-bg', folder.bg);
+        btn.style.setProperty('--folder-border', folder.border);
+
+        const iconBox = document.createElement('span');
+        iconBox.className = 'folder-icon-box';
+        iconBox.setAttribute('aria-hidden', 'true');
+        iconBox.textContent = folder.emoji;
+
+        const info = document.createElement('span');
+        info.className = 'folder-info';
+
+        const nameRow = document.createElement('span');
+        nameRow.className = 'folder-name-row';
+
+        const numBadge = document.createElement('span');
+        numBadge.className = 'folder-num-badge';
+        numBadge.textContent = folder.num;
+
+        const displayName = document.createElement('span');
+        displayName.className = 'folder-display-name';
+        displayName.textContent = folder.displayName;
+
+        nameRow.appendChild(numBadge);
+        nameRow.appendChild(displayName);
+
+        const exactName = document.createElement('span');
+        exactName.className = 'folder-exact-name';
+        exactName.textContent = folder.key;
+
+        info.appendChild(nameRow);
+        info.appendChild(exactName);
+
+        const right = document.createElement('span');
+        right.className = 'folder-right';
+
+        const countBadge = document.createElement('span');
+        countBadge.className = 'folder-count-badge';
+        countBadge.textContent = `${list.length}曲`;
+
+        const arrow = document.createElement('span');
+        arrow.className = 'folder-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '▶';
+
+        right.appendChild(countBadge);
+        right.appendChild(arrow);
+
+        btn.appendChild(iconBox);
+        btn.appendChild(info);
+        btn.appendChild(right);
+
+        btn.addEventListener('click', () => handleFolderTap(folder.key));
+        dom.folderList.appendChild(btn);
+      }
+    }
+
+    function readLastPlayed() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LAST_PLAYED);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveLastPlayed(force = false) {
+      if (!state.currentTrack) return;
+      const now = Date.now();
+      if (!force && now - state.lastSavedPosAt < 2500) return;
+      state.lastSavedPosAt = now;
+      const payload = {
+        trackId: state.currentTrack.id,
+        folderKey: state.currentFolderKey || state.currentTrack.folderKey,
+        currentTime: Number.isFinite(dom.audioPlayer.currentTime) ? dom.audioPlayer.currentTime : 0,
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem(STORAGE_KEYS.LAST_PLAYED, JSON.stringify(payload));
+      } catch (_) {
+        // 容量不足時などは無視
+      }
+    }
+
+    function renderResumeCard() {
+      // 現在ロード中の曲がある場合はそれを優先表示
+      if (state.currentTrack) {
+        const folder = getFolderDef(state.currentFolderKey || state.currentTrack.folderKey);
+        const isPlaying = !dom.audioPlayer.paused;
+        dom.resumeKicker.textContent = isPlaying
+          ? '🎵 いま再生中の画面に戻る'
+          : '▶ 前回聴いていた曲に戻る';
+        dom.resumeTitle.textContent = state.currentTrack.title;
+        const pos = formatTime(dom.audioPlayer.currentTime || 0);
+        const artistPart = state.currentTrack.artist ? `${state.currentTrack.artist} ・ ` : '';
+        dom.resumeMeta.textContent = `${folder.emoji} ${folder.displayName} ・ ${artistPart}${pos}`;
+        dom.resumeCard.classList.remove('hidden');
+        return;
+      }
+
+      const last = readLastPlayed();
+      if (!last || !last.trackId) {
+        dom.resumeCard.classList.add('hidden');
+        return;
+      }
+
+      const found = state.allTracks.find((t) => t.id === last.trackId);
+      if (!found) {
+        dom.resumeCard.classList.add('hidden');
+        return;
+      }
+
+      const folder = getFolderDef(last.folderKey || found.folderKey);
+      dom.resumeKicker.textContent = '▶ 前回聴いていた曲に戻る';
+      dom.resumeTitle.textContent = found.title;
+      const pos = formatTime(last.currentTime || 0);
+      const artistPart = found.artist ? `${found.artist} ・ ` : '';
+      dom.resumeMeta.textContent = `${folder.emoji} ${folder.displayName} ・ ${artistPart}${pos}`;
+      dom.resumeCard.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 7. 画面切替 & Screen Wake Lock API
+    // =========================================================================
+    async function acquireWakeLock() {
+      if (state.currentView !== 'player') return;
+      if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
+      if (document.visibilityState !== 'visible') return;
+      try {
+        if (state.wakeLock) return;
+        const lock = await navigator.wakeLock.request('screen');
+        state.wakeLock = lock;
+        lock.addEventListener('release', () => {
+          if (state.wakeLock === lock) {
+            state.wakeLock = null;
+          }
+        });
+      } catch (_) {
+        // 省電力モード等で拒否されても通常動作を継続
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (!state.wakeLock) return;
+      const lock = state.wakeLock;
+      state.wakeLock = null;
+      try {
+        await lock.release();
+      } catch (_) {
+        // 無視
+      }
+    }
+
+    function showView(name) {
+      state.currentView = name;
+      if (name === 'player') {
+        dom.homeView.classList.add('hidden');
+        dom.playerView.classList.remove('hidden');
+        acquireWakeLock();
+      } else {
+        dom.playerView.classList.add('hidden');
+        dom.homeView.classList.remove('hidden');
+        releaseWakeLock();
+        saveLastPlayed(true);
+        renderResumeCard();
+      }
+    }
+
+    // =========================================================================
+    // 8. 再生制御・MediaSession API（フォルダ別 Canvas アートワーク）・歌詞同期
+    // =========================================================================
+    function getFolderArtworkDataUrl(folderKey) {
+      if (state.artworkCache.has(folderKey)) {
+        return state.artworkCache.get(folderKey);
+      }
+      const folder = getFolderDef(folderKey);
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, folder.color);
+      grad.addColorStop(1, '#26211d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 柔らかい円形ハイライト
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.beginPath();
+      ctx.arc(256, 200, 145, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 音符シンボル
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 148px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+      ctx.fillText('♫', 256, 205);
+
+      // フォルダ名
+      ctx.font = 'bold 54px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+      ctx.fillText(folder.displayName, 256, 392);
+
+      ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillText('らくらく音楽', 256, 456);
+
+      const url = canvas.toDataURL('image/png');
+      state.artworkCache.set(folderKey, url);
+      return url;
+    }
+
+    function updateMediaSessionMetadata() {
+      if (!('mediaSession' in navigator) || !state.currentTrack) return;
+      const folder = getFolderDef(state.currentFolderKey || state.currentTrack.folderKey);
+      const artworkUrl = getFolderArtworkDataUrl(folder.key);
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: state.currentTrack.title,
+          artist: state.currentTrack.artist || folder.displayName,
+          album: `らくらく音楽 - ${folder.displayName}`,
+          artwork: [
+            { src: artworkUrl, sizes: '512x512', type: 'image/png' }
+          ]
+        });
+      } catch (_) {
+        // MediaMetadata 非対応ブラウザではスキップ
+      }
+    }
+
+    function updateMediaSessionPosition() {
+      if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') {
+        return;
+      }
+      const audio = dom.audioPlayer;
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const pos = Math.max(0, Math.min(audio.duration, audio.currentTime || 0));
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: audio.duration,
+          playbackRate: audio.playbackRate || 1,
+          position: pos
+        });
+      } catch (_) {
+        // iOSでの一時的な範囲外エラーを安全に無視
+      }
+    }
+
+    function setupMediaSessionHandlers() {
+      if (!('mediaSession' in navigator)) return;
+      const safeSet = (action, handler) => {
+        try {
+          navigator.mediaSession.setActionHandler(action, handler);
+        } catch (_) {
+          // 未サポートアクションを無視
+        }
+      };
+
+      safeSet('play', () => {
+        dom.audioPlayer.play().catch(() => {});
+      });
+      safeSet('pause', () => {
+        dom.audioPlayer.pause();
+      });
+      safeSet('previoustrack', () => {
+        playPreviousTrack();
+      });
+      safeSet('nexttrack', () => {
+        playNextTrack();
+      });
+      safeSet('seekto', (details) => {
+        if (details && Number.isFinite(details.seekTime)) {
+          seekToSeconds(details.seekTime);
+        }
+      });
+      safeSet('seekbackward', (details) => {
+        const step = (details && details.seekOffset) || 10;
+        seekToSeconds(Math.max(0, (dom.audioPlayer.currentTime || 0) - step));
+      });
+      safeSet('seekforward', (details) => {
+        const step = (details && details.seekOffset) || 10;
+        const dur = Number.isFinite(dom.audioPlayer.duration) ? dom.audioPlayer.duration : Infinity;
+        seekToSeconds(Math.min(dur, (dom.audioPlayer.currentTime || 0) + step));
+      });
+    }
+
+    function updatePlayPauseUi() {
+      const playing = !dom.audioPlayer.paused && !dom.audioPlayer.ended;
+      dom.btnPlayPause.textContent = playing ? '⏸ 一時停止' : '▶ 再生';
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+        } catch (_) {}
+      }
+    }
+
+    function buildSafeMp3Name(track) {
+      let base = track.fileName || `${track.title || 'music'}.mp3`;
+      if (!/\.mp3$/i.test(base)) {
+        base = `${base}.mp3`;
+      }
+      return base.replace(/[\\/:*?"<>|]/g, '_');
+    }
+
+    function renderLyricsForCurrentTrack() {
+      const track = state.currentTrack;
+      dom.lyricsContainer.innerHTML = '';
+      dom.lyricsContainer.scrollTop = 0;
+      state.activeLyricIdx = -1;
+      clearManualScrollPause();
+
+      if (!track) return;
+
+      if (Array.isArray(track.syncedLyrics) && track.syncedLyrics.length > 0) {
+        const hint = document.createElement('div');
+        hint.className = 'lyrics-intro-hint';
+        hint.textContent = '歌詞の行を押すと、その場所から再生できます';
+        dom.lyricsContainer.appendChild(hint);
+
+        const frag = document.createDocumentFragment();
+        track.syncedLyrics.forEach((line, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lyric-line';
+          btn.dataset.idx = String(idx);
+          btn.textContent = line.text;
+          btn.addEventListener('click', () => {
+            clearManualScrollPause();
+            seekToSeconds(line.time);
+            if (dom.audioPlayer.paused) {
+              dom.audioPlayer.play().catch(() => {});
+            }
+          });
+          frag.appendChild(btn);
+        });
+        dom.lyricsContainer.appendChild(frag);
+      } else if (track.lyricsText && track.lyricsText.trim()) {
+        const plain = document.createElement('div');
+        plain.className = 'lyrics-plain';
+        plain.textContent = track.lyricsText;
+        dom.lyricsContainer.appendChild(plain);
+      } else {
+        const empty = document.createElement('div');
+        empty.className = 'lyrics-empty';
+        empty.innerHTML =
+          '<div class="lyrics-empty-icon" aria-hidden="true">🎵</div>' +
+          '<p class="lyrics-empty-text">この曲には歌詞データがありません</p>';
+        dom.lyricsContainer.appendChild(empty);
+      }
+    }
+
+    function pauseAutoScrollManually() {
+      if (!state.currentTrack || !Array.isArray(state.currentTrack.syncedLyrics) || state.currentTrack.syncedLyrics.length === 0) {
+        return;
+      }
+      state.manualScrollUntil = Date.now() + CONFIG.MANUAL_SCROLL_PAUSE_MS;
+      dom.btnReturnLyric.classList.remove('hidden');
+      if (state.manualScrollTimer) clearTimeout(state.manualScrollTimer);
+      state.manualScrollTimer = setTimeout(() => {
+        state.manualScrollUntil = 0;
+        dom.btnReturnLyric.classList.add('hidden');
+        scrollActiveLyricToCenter(true);
+      }, CONFIG.MANUAL_SCROLL_PAUSE_MS + 60);
+    }
+
+    function clearManualScrollPause() {
+      state.manualScrollUntil = 0;
+      if (state.manualScrollTimer) {
+        clearTimeout(state.manualScrollTimer);
+        state.manualScrollTimer = null;
+      }
+      dom.btnReturnLyric.classList.add('hidden');
+    }
+
+    function scrollActiveLyricToCenter(smooth = true) {
+      if (state.activeLyricIdx < 0) return;
+      const lineEl = dom.lyricsContainer.querySelector(`.lyric-line[data-idx="${state.activeLyricIdx}"]`);
+      if (!lineEl) return;
+      const container = dom.lyricsContainer;
+      const containerRect = container.getBoundingClientRect();
+      const lineRect = lineEl.getBoundingClientRect();
+      const targetTop = Math.max(
+        0,
+        container.scrollTop + (lineRect.top - containerRect.top) - container.clientHeight * 0.42 + lineRect.height / 2
+      );
+      container.scrollTo({
+        top: targetTop,
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+    }
+
+    function syncLyricsToTime(currentTime, forceScroll = false) {
+      const track = state.currentTrack;
+      if (!track || !Array.isArray(track.syncedLyrics) || track.syncedLyrics.length === 0) {
+        return;
+      }
+
+      const lines = track.syncedLyrics;
+      let newIdx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].time <= currentTime + 0.15) {
+          newIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      if (newIdx === state.activeLyricIdx && !forceScroll) {
+        return;
+      }
+
+      const prevIdx = state.activeLyricIdx;
+      state.activeLyricIdx = newIdx;
+
+      const nodes = dom.lyricsContainer.querySelectorAll('.lyric-line');
+      nodes.forEach((el, idx) => {
+        el.classList.toggle('is-active', idx === newIdx);
+        el.classList.toggle('is-past', newIdx >= 0 && idx < newIdx);
+      });
+
+      if (newIdx >= 0 && (forceScroll || (newIdx !== prevIdx && Date.now() >= state.manualScrollUntil))) {
+        scrollActiveLyricToCenter(true);
+      }
+    }
+
+    function seekToSeconds(seconds) {
+      const audio = dom.audioPlayer;
+      if (!Number.isFinite(seconds)) return;
+      const maxDur = Number.isFinite(audio.duration) ? audio.duration : seconds;
+      const clamped = Math.max(0, Math.min(maxDur, seconds));
+      audio.currentTime = clamped;
+      dom.currentTimeText.textContent = formatTime(clamped);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        dom.seekSlider.value = String(clamped);
+      }
+      syncLyricsToTime(clamped, Date.now() >= state.manualScrollUntil);
+      updateMediaSessionPosition();
+      saveLastPlayed(true);
+    }
+
+    async function loadAndPlayTrack(index, options = {}) {
+      const { autoplay = true, seekTo = 0 } = options;
+      if (index < 0 || index >= state.currentPlaylist.length) return;
+
+      const track = state.currentPlaylist[index];
+      const folder = getFolderDef(state.currentFolderKey || track.folderKey);
+
+      state.currentTrackIndex = index;
+      state.currentTrack = track;
+      state.preparedShareFile = null;
+
+      // ヘッダー・曲情報更新
+      dom.playerFolderPill.textContent = `${folder.emoji} ${folder.displayName}`;
+      dom.playerFolderPill.style.background = folder.color;
+      dom.playerIndexLabel.textContent = `${index + 1} / ${state.currentPlaylist.length} 曲`;
+      dom.playerTrackTitle.textContent = track.title;
+      dom.playerTrackArtist.textContent = track.artist || (track.subPath ? `📁 ${track.subPath}` : '');
+      dom.currentTimeText.textContent = '0:00';
+      dom.durationText.textContent = '0:00';
+      dom.seekSlider.value = '0';
+      dom.seekSlider.max = '100';
+
+      renderLyricsForCurrentTrack();
+      updateMediaSessionMetadata();
+
+      // IndexedDB の blobs ストアから音声バイナリを取得
+      let blob;
+      try {
+        blob = await MusicDB.getBlob(track.id);
+      } catch (err) {
+        showToast('音声データの読み込みに失敗しました。');
+        return;
+      }
+
+      if (!blob) {
+        showToast('この曲の音声データが見つかりませんでした。「🔄 曲を更新する」をお試しください。');
+        return;
+      }
+
+      // 競合防止（読み込み中に別の曲が選ばれた場合は破棄）
+      if (!state.currentTrack || state.currentTrack.id !== track.id) {
+        return;
+      }
+
+      // 機能④: 保存・LINE送信用の File オブジェクトを再生時に事前生成してメモリ保持
+      const audioBlob = blob.type === 'audio/mpeg' ? blob : new Blob([blob], { type: 'audio/mpeg' });
+      try {
+        state.preparedShareFile = new File([audioBlob], buildSafeMp3Name(track), {
+          type: 'audio/mpeg'
+        });
+      } catch (_) {
+        state.preparedShareFile = null;
+      }
+
+      const prevUrl = state.currentObjectUrl;
+      const nextUrl = URL.createObjectURL(audioBlob);
+      state.currentObjectUrl = nextUrl;
+
+      const audio = dom.audioPlayer;
+      audio.src = nextUrl;
+      audio.load();
+
+      if (prevUrl) {
+        setTimeout(() => URL.revokeObjectURL(prevUrl), 1000);
+      }
+
+      if (seekTo > 0) {
+        const onMeta = () => {
+          audio.removeEventListener('loadedmetadata', onMeta);
+          if (Number.isFinite(audio.duration) && seekTo < audio.duration - 1) {
+            audio.currentTime = seekTo;
+            dom.currentTimeText.textContent = formatTime(seekTo);
+            dom.seekSlider.value = String(seekTo);
+            syncLyricsToTime(seekTo, true);
+          }
+        };
+        audio.addEventListener('loadedmetadata', onMeta);
+      }
+
+      saveLastPlayed(true);
+      if (!dom.playlistDrawer.classList.contains('hidden')) {
+        renderPlaylistDrawer();
+      }
+
+      if (autoplay) {
+        try {
+          await audio.play();
+        } catch (err) {
+          // iOS自動再生制限等で止まった場合は再生ボタンですぐ始められるように案内
+          updatePlayPauseUi();
+          showToast('「▶ 再生」ボタンを押して再生してください。');
+        }
+      }
+      updatePlayPauseUi();
+    }
+
+    function primeAudioForIOS() {
+      // ユーザー操作の同期イベント内で audio 要素を初期化しておき、IndexedDB 読込後の再生失敗を防ぐ
+      const audio = dom.audioPlayer;
+      if (audio.paused && !audio.currentSrc) {
+        try {
+          audio.load();
+        } catch (_) {}
+      }
+    }
+
+    async function handleFolderTap(folderKey) {
+      const list = state.tracksByFolder.get(folderKey) || [];
+      if (list.length === 0) {
+        const folder = getFolderDef(folderKey);
+        await showDialog({
+          title: `${folder.emoji} ${folder.displayName}`,
+          message:
+            `このフォルダ（${folder.key}）にはまだ曲が入っていません。\n\n` +
+            '画面下の「🔄 曲を更新する」で Googleドライブから取り込むか、\n' +
+            '右上の「⚙️ 設定」→「📂 MP3ファイルを選ぶ」から曲を追加できます。',
+          confirmText: 'わかりました'
+        });
+        return;
+      }
+
+      primeAudioForIOS();
+      state.currentFolderKey = folderKey;
+      state.currentPlaylist = [...list];
+      showView('player');
+      await loadAndPlayTrack(0, { autoplay: true, seekTo: 0 });
+    }
+
+    async function handleResumeTap() {
+      if (state.currentTrack && state.currentPlaylist.length > 0) {
+        showView('player');
+        if (dom.audioPlayer.paused) {
+          dom.audioPlayer.play().catch(() => {});
+        }
+        return;
+      }
+
+      primeAudioForIOS();
+
+      const last = readLastPlayed();
+      if (!last || !last.trackId) return;
+
+      const folderKey = last.folderKey;
+      let list = state.tracksByFolder.get(folderKey) || [];
+      let idx = list.findIndex((t) => t.id === last.trackId);
+
+      if (idx === -1) {
+        const anyTrack = state.allTracks.find((t) => t.id === last.trackId);
+        if (!anyTrack) {
+          renderResumeCard();
+          return;
+        }
+        list = state.tracksByFolder.get(anyTrack.folderKey) || [anyTrack];
+        idx = Math.max(0, list.findIndex((t) => t.id === anyTrack.id));
+        state.currentFolderKey = anyTrack.folderKey;
+      } else {
+        state.currentFolderKey = folderKey;
+      }
+
+      state.currentPlaylist = [...list];
+      showView('player');
+      await loadAndPlayTrack(idx, { autoplay: true, seekTo: last.currentTime || 0 });
+    }
+
+    function playNextTrack() {
+      if (state.currentPlaylist.length === 0) return;
+      const nextIdx = (state.currentTrackIndex + 1) % state.currentPlaylist.length;
+      loadAndPlayTrack(nextIdx, { autoplay: true, seekTo: 0 });
+    }
+
+    function playPreviousTrack() {
+      if (state.currentPlaylist.length === 0) return;
+      const prevIdx =
+        (state.currentTrackIndex - 1 + state.currentPlaylist.length) % state.currentPlaylist.length;
+      loadAndPlayTrack(prevIdx, { autoplay: true, seekTo: 0 });
+    }
+
+    // 機能④: 保存・LINE送信（事前生成した File をユーザー操作直後に同期呼出）
+    function handleShareCurrentTrack() {
+      const track = state.currentTrack;
+      if (!track) return;
+
+      const shareFile = state.preparedShareFile;
+      if (
+        shareFile &&
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function'
+      ) {
+        let canShareFiles = false;
+        try {
+          canShareFiles = navigator.canShare({ files: [shareFile] });
+        } catch (_) {
+          canShareFiles = false;
+        }
+
+        if (canShareFiles) {
+          navigator
+            .share({
+              files: [shareFile],
+              title: track.title
+            })
+            .catch((err) => {
+              if (err && err.name === 'AbortError') {
+                return; // キャンセル時は何もしない
+              }
+              triggerFallbackDownload(track, shareFile);
+            });
+          return;
+        }
+      }
+
+      triggerFallbackDownload(track, shareFile);
+    }
+
+    function triggerFallbackDownload(track, shareFile) {
+      const url = state.currentObjectUrl || (shareFile ? URL.createObjectURL(shareFile) : '');
+      if (!url) {
+        showToast('保存できる音声データがありません。');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = buildSafeMp3Name(track);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (!state.currentObjectUrl) {
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+      showToast('音声ファイルを保存（ダウンロード）しました。');
+    }
+
+    // =========================================================================
+    // 9. 曲一覧ドロワー（端末個別追加分の削除ボタン付き）
+    // =========================================================================
+    function renderPlaylistDrawer() {
+      const folder = getFolderDef(state.currentFolderKey);
+      dom.playlistDrawerTitle.textContent = `${folder.emoji} ${folder.displayName}（${state.currentPlaylist.length}曲）`;
+      dom.playlistList.innerHTML = '';
+
+      if (state.currentPlaylist.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'settings-desc';
+        empty.textContent = '曲がありません。';
+        dom.playlistList.appendChild(empty);
+        return;
+      }
+
+      state.currentPlaylist.forEach((track, idx) => {
+        const row = document.createElement('div');
+        row.className = 'playlist-item' + (idx === state.currentTrackIndex ? ' is-current' : '');
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = 'playlist-select-btn';
+
+        const num = document.createElement('span');
+        num.className = 'playlist-num';
+        num.textContent = idx === state.currentTrackIndex ? '▶' : String(idx + 1);
+
+        const meta = document.createElement('span');
+        meta.className = 'playlist-meta';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'playlist-track-title';
+        titleEl.textContent = track.title;
+
+        const badges = [];
+        if (track.artist) badges.push(track.artist);
+        if (track.syncedLyrics && track.syncedLyrics.length > 0) badges.push('歌詞(同期)');
+        else if (track.lyricsText) badges.push('歌詞あり');
+        if (track.source === 'local') badges.push('端末追加');
+
+        const subEl = document.createElement('span');
+        subEl.className = 'playlist-track-sub';
+        subEl.textContent = badges.join(' ・ ') || track.fileName || '';
+
+        meta.appendChild(titleEl);
+        meta.appendChild(subEl);
+        selectBtn.appendChild(num);
+        selectBtn.appendChild(meta);
+
+        selectBtn.addEventListener('click', () => {
+          dom.playlistDrawer.classList.add('hidden');
+          loadAndPlayTrack(idx, { autoplay: true, seekTo: 0 });
+        });
+
+        row.appendChild(selectBtn);
+
+        // 端末個別追加分のみ削除ボタンを表示
+        if (track.source === 'local') {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-local-delete';
+          delBtn.textContent = '🗑 削除';
+          delBtn.setAttribute('aria-label', `${track.title} を削除`);
+          delBtn.addEventListener('click', () => handleDeleteLocalTrack(track));
+          row.appendChild(delBtn);
+        }
+
+        dom.playlistList.appendChild(row);
+      });
+    }
+
+    async function handleDeleteLocalTrack(track) {
+      const ok = await showDialog({
+        title: 'この曲を削除しますか？',
+        message: `「${track.title}」を端末のアプリ内から削除します。\n（元のファイル自体は消えません）`,
+        confirmText: '削除する',
+        cancelText: 'やめる',
+        danger: true
+      });
+      if (!ok) return;
+
+      const wasPlayingThis = state.currentTrack && state.currentTrack.id === track.id;
+      const oldIndex = state.currentTrackIndex;
+
+      await MusicDB.deleteTrack(track.id);
+      await refreshTrackIndex();
+
+      const updatedList = state.tracksByFolder.get(state.currentFolderKey) || [];
+      state.currentPlaylist = [...updatedList];
+
+      if (updatedList.length === 0) {
+        stopPlaybackAndReset();
+        dom.playlistDrawer.classList.add('hidden');
+        showView('home');
+        showToast('曲を削除しました。');
+        return;
+      }
+
+      if (wasPlayingThis) {
+        const nextIdx = Math.min(oldIndex, updatedList.length - 1);
+        await loadAndPlayTrack(nextIdx, { autoplay: false, seekTo: 0 });
+      } else if (state.currentTrack) {
+        state.currentTrackIndex = updatedList.findIndex((t) => t.id === state.currentTrack.id);
+        dom.playerIndexLabel.textContent = `${state.currentTrackIndex + 1} / ${updatedList.length} 曲`;
+      }
+
+      renderPlaylistDrawer();
+      showToast('曲を削除しました。');
+    }
+
+    function stopPlaybackAndReset() {
+      dom.audioPlayer.pause();
+      dom.audioPlayer.removeAttribute('src');
+      dom.audioPlayer.load();
+      if (state.currentObjectUrl) {
+        URL.revokeObjectURL(state.currentObjectUrl);
+        state.currentObjectUrl = null;
+      }
+      state.currentTrack = null;
+      state.currentTrackIndex = -1;
+      state.currentPlaylist = [];
+      state.preparedShareFile = null;
+      updatePlayPauseUi();
+    }
+
+    // =========================================================================
+    // 10. Google Identity Services & Google Drive API v3 差分同期
+    // =========================================================================
+    class AuthExpiredError extends Error {
+      constructor(message) {
+        super(message || '認証の有効期限が切れました');
+        this.name = 'AuthExpiredError';
+      }
+    }
+
+    function ensureGsiLoaded() {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+        return Promise.resolve();
+      }
+      if (!navigator.onLine) {
+        return Promise.reject(new Error('オフラインのためGoogleに接続できません。インターネットに接続してからお試しください。'));
+      }
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+        const timeout = setTimeout(() => {
+          reject(new Error('Googleのログイン機能の読み込みに時間がかかっています。通信状態を確認してもう一度お試しください。'));
+        }, 9000);
+
+        const waitReady = () => {
+          const check = setInterval(() => {
+            if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+              clearInterval(check);
+              clearTimeout(timeout);
+              resolve();
+            }
+          }, 150);
+          setTimeout(() => clearInterval(check), 9100);
+        };
+
+        if (existing) {
+          waitReady();
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = waitReady;
+        script.onerror = () => {
+          clearTimeout(timeout);
+          reject(new Error('Googleのログイン機能を読み込めませんでした。通信状態を確認してください。'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function translateGsiError(errCode, detailMsg) {
+      const code = String(errCode || '').toLowerCase();
+      if (code === 'popup_failed_to_open') {
+        return 'Googleのログイン画面が開けませんでした。\nSafariやブラウザの設定で「ポップアップブロック」をオフにしてから、もう一度お試しください。';
+      }
+      if (code === 'popup_closed') {
+        return 'Googleのログイン画面が途中で閉じられました。\nもう一度「🔄 曲を更新する」を押して、アカウントを選んで許可してください。';
+      }
+      if (code === 'access_denied') {
+        return 'Googleドライブの読み取りが許可されませんでした。\n曲を取り込むには、確認画面で「続行」または「許可」を押してください。';
+      }
+      if (code === 'invalid_client' || code === 'unauthorized_client') {
+        return 'クライアントIDの設定またはGoogle Cloudの「承認済みのJavaScript生成元」が一致していません。\n「⚙️ 設定」でクライアントIDをご確認ください。';
+      }
+      if (code === 'consent_required' || code === 'interaction_required' || code === 'login_required') {
+        return 'Googleアカウントの再確認が必要です。下のボタンから接続し直してください。';
+      }
+      return detailMsg || 'Googleへのログインに失敗しました。少し時間をおいてもう一度お試しください。';
+    }
+
+    function requestDriveAccessToken(clientId, promptMode = '') {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: CONFIG.DRIVE_SCOPE,
+            callback: (resp) => {
+              if (settled) return;
+              settled = true;
+              if (resp && resp.error) {
+                const err = new Error(translateGsiError(resp.error, resp.error_description));
+                err.gisError = resp.error;
+                reject(err);
+                return;
+              }
+              if (!resp || !resp.access_token) {
+                reject(new Error('Googleから接続許可を受け取れませんでした。'));
+                return;
+              }
+              const expiresInSec = parseInt(resp.expires_in, 10) || 3500;
+              state.accessToken = resp.access_token;
+              state.tokenExpiresAt = Date.now() + Math.max(60, expiresInSec - 90) * 1000;
+              localStorage.setItem(STORAGE_KEYS.WAS_CONNECTED, '1');
+              hideReconnectBanner();
+              updateSettingsAuthStatus();
+              resolve(state.accessToken);
+            },
+            error_callback: (errObj) => {
+              if (settled) return;
+              settled = true;
+              const code = errObj && errObj.type ? errObj.type : 'unknown';
+              const err = new Error(translateGsiError(code, errObj && errObj.message));
+              err.gisError = code;
+              reject(err);
+            }
+          });
+
+          tokenClient.requestAccessToken({ prompt: promptMode });
+        } catch (err) {
+          if (!settled) {
+            settled = true;
+            reject(new Error('Googleログインの起動に失敗しました。クライアントIDをご確認ください。'));
+          }
+        }
+      });
+    }
+
+    async function getValidAccessToken({ interactive = true, forceConsent = false } = {}) {
+      const clientId = getEffectiveClientId();
+      if (!clientId) {
+        throw new Error('NO_CLIENT_ID');
+      }
+
+      if (!forceConsent && state.accessToken && Date.now() < state.tokenExpiresAt) {
+        return state.accessToken;
+      }
+
+      await ensureGsiLoaded();
+
+      const wasConnected = localStorage.getItem(STORAGE_KEYS.WAS_CONNECTED) === '1';
+      if (!interactive) {
+        return await requestDriveAccessToken(clientId, '');
+      }
+
+      const promptMode = forceConsent ? 'consent' : (wasConnected ? '' : 'consent');
+      try {
+        return await requestDriveAccessToken(clientId, promptMode);
+      } catch (err) {
+        // サイレント試行で再同意が必要な場合は同意画面付きで1回リトライ
+        if (
+          promptMode === '' &&
+          err &&
+          ['consent_required', 'interaction_required', 'login_required'].includes(String(err.gisError || ''))
+        ) {
+          return await requestDriveAccessToken(clientId, 'consent');
+        }
+        throw err;
+      }
+    }
+
+    function escapeDriveQueryValue(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    async function driveFetchJson(url, token, signal) {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal
+      });
+      if (res.status === 401) {
+        state.accessToken = null;
+        state.tokenExpiresAt = 0;
+        throw new AuthExpiredError('Googleドライブとの接続期限が切れました。');
+      }
+      if (!res.ok) {
+        let msg = `Googleドライブの読み込みでエラーが発生しました（HTTP ${res.status}）`;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.error && errJson.error.message) {
+            msg += `\n詳細: ${errJson.error.message}`;
+          }
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    async function driveFetchBytes(fileId, token, signal) {
+      const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`;
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal
+      });
+      if (res.status === 401) {
+        state.accessToken = null;
+        state.tokenExpiresAt = 0;
+        throw new AuthExpiredError('Googleドライブとの接続期限が切れました。');
+      }
+      if (!res.ok) {
+        throw new Error(`ファイルのダウンロードに失敗しました（HTTP ${res.status}）`);
+      }
+      return res.arrayBuffer();
+    }
+
+    async function driveListQuery(q, fields, token, signal) {
+      const all = [];
+      let pageToken = '';
+      do {
+        const params = new URLSearchParams({
+          q,
+          fields: `nextPageToken,files(${fields})`,
+          pageSize: '100',
+          supportsAllDrives: 'true',
+          includeItemsFromAllDrives: 'true'
+        });
+        if (pageToken) params.set('pageToken', pageToken);
+        const url = `https://www.googleapis.com/drive/v3/files?${params.toString()}`;
+        const data = await driveFetchJson(url, token, signal);
+        if (Array.isArray(data.files)) {
+          all.push(...data.files);
+        }
+        pageToken = data.nextPageToken || '';
+      } while (pageToken);
+      return all;
+    }
+
+    async function scanTargetFolderFromDrive(folderKey, token, signal) {
+      const qRoot =
+        `mimeType = 'application/vnd.google-apps.folder' and trashed = false and name = '${escapeDriveQueryValue(folderKey)}'`;
+      const rootFolders = await driveListQuery(qRoot, 'id,name', token, signal);
+      if (rootFolders.length === 0) {
+        return { foundRoot: false, items: [] };
+      }
+
+      const visitedFolders = new Set();
+      const queue = [];
+      for (const rf of rootFolders) {
+        if (!visitedFolders.has(rf.id)) {
+          visitedFolders.add(rf.id);
+          queue.push({ id: rf.id, depth: 0, subPath: '' });
+        }
+      }
+
+      const foundMp3Entries = [];
+      const seenFileIds = new Set();
+
+      while (queue.length > 0) {
+        const current = queue.shift();
+        const qChildren = `'${escapeDriveQueryValue(current.id)}' in parents and trashed = false`;
+        const children = await driveListQuery(
+          qChildren,
+          'id,name,mimeType,size,modifiedTime,md5Checksum',
+          token,
+          signal
+        );
+
+        const mp3Files = [];
+        const lrcByBase = new Map();
+
+        for (const f of children) {
+          if (f.mimeType === 'application/vnd.google-apps.folder') {
+            // 各2階層まで探索（直下 depth=0 → 子 depth=1 → 孫 depth=2）
+            if (current.depth < CONFIG.MAX_FOLDER_DEPTH && !visitedFolders.has(f.id)) {
+              visitedFolders.add(f.id);
+              const nextSub = current.subPath ? `${current.subPath}/${f.name}` : f.name;
+              queue.push({ id: f.id, depth: current.depth + 1, subPath: nextSub });
+            }
+          } else if (/\.mp3$/i.test(f.name || '')) {
+            mp3Files.push(f);
+          } else if (/\.lrc$/i.test(f.name || '')) {
+            const base = LyricsID3Parser.stripExtension(f.name).toLowerCase();
+            lrcByBase.set(base, f);
+          }
+        }
+
+        for (const mp3 of mp3Files) {
+          if (seenFileIds.has(mp3.id)) continue;
+          seenFileIds.add(mp3.id);
+          const base = LyricsID3Parser.stripExtension(mp3.name).toLowerCase();
+          foundMp3Entries.push({
+            folderKey,
+            subPath: current.subPath,
+            mp3,
+            lrc: lrcByBase.get(base) || null
+          });
+        }
+      }
+
+      return { foundRoot: true, items: foundMp3Entries };
+    }
+
+    function openSyncOverlay(title, statusText) {
+      dom.syncModalTitle.textContent = title;
+      dom.syncStatusText.textContent = statusText;
+      dom.syncDetailText.textContent = '';
+      dom.syncProgressFill.style.width = '0%';
+      dom.syncProgressPercent.textContent = '0%';
+      dom.btnCancelSync.disabled = false;
+      dom.btnCancelSync.textContent = '⏹ 中止する';
+      dom.syncOverlay.classList.remove('hidden');
+    }
+
+    function updateSyncOverlay(statusText, detailText, percent) {
+      dom.syncStatusText.textContent = statusText;
+      dom.syncDetailText.textContent = detailText || '';
+      const pct = Math.max(0, Math.min(100, Math.round(percent)));
+      dom.syncProgressFill.style.width = `${pct}%`;
+      dom.syncProgressPercent.textContent = `${pct}%`;
+    }
+
+    function closeSyncOverlay() {
+      dom.syncOverlay.classList.add('hidden');
+    }
+
+    function hasFileChanged(existing, remoteFile) {
+      if (!existing) return true;
+      if (existing.md5Checksum && remoteFile.md5Checksum) {
+        if (existing.md5Checksum !== remoteFile.md5Checksum) return true;
+      }
+      if (existing.modifiedTime !== (remoteFile.modifiedTime || '')) {
+        return true;
+      }
+      return false;
+    }
+
+    function hasLrcChanged(existing, remoteLrc) {
+      const oldId = existing.lrcFileId || '';
+      const newId = remoteLrc ? remoteLrc.id : '';
+      if (oldId !== newId) return true;
+      if (!remoteLrc) return false;
+      if (existing.lrcMd5Checksum && remoteLrc.md5Checksum) {
+        if (existing.lrcMd5Checksum !== remoteLrc.md5Checksum) return true;
+      }
+      return (existing.lrcModifiedTime || '') !== (remoteLrc.modifiedTime || '');
+    }
+
+    async function runDriveSync({ isAutoSync = false, forceConsent = false } = {}) {
+      if (state.isSyncing) return;
+
+      if (!navigator.onLine) {
+        if (!isAutoSync) {
+          await showDialog({
+            title: 'オフラインです',
+            message: 'インターネットにつながっていないため曲を更新できません。\nWi-Fiなどにつないでから、もう一度お試しください。\n（すでに端末へ保存済みの曲はそのまま聴けます）',
+            confirmText: 'わかりました'
+          });
+        }
+        return;
+      }
+
+      const clientId = getEffectiveClientId();
+      if (!clientId) {
+        if (!isAutoSync) {
+          const openNow = await showDialog({
+            title: 'Google連携の設定が必要です',
+            message: '「⚙️ 設定」画面で Google クライアントID を入力すると、Googleドライブから曲を取り込めるようになります。\n\n今すぐ設定画面を開きますか？',
+            confirmText: '設定を開く',
+            cancelText: 'あとで'
+          });
+          if (openNow) openSettingsModal();
+        }
+        return;
+      }
+
+      state.isSyncing = true;
+      dom.btnSyncDrive.disabled = true;
+      const controller = new AbortController();
+      state.syncAbortController = controller;
+
+      try {
+        let token;
+        try {
+          token = await getValidAccessToken({
+            interactive: !isAutoSync,
+            forceConsent
+          });
+        } catch (authErr) {
+          if (isAutoSync) {
+            showReconnectBanner(
+              '自動更新のためGoogleドライブへの接続確認が必要です。下のボタンを押して曲を更新してください。',
+              '🔄 今すぐ曲を更新する',
+              'sync'
+            );
+            return;
+          }
+          throw authErr;
+        }
+
+        openSyncOverlay('🔄 曲を更新しています', 'Googleドライブのフォルダを探しています…');
+
+        const remoteItems = [];
+        const matchedFolderNames = [];
+        const totalFolders = CONFIG.FOLDERS.length;
+
+        for (let i = 0; i < totalFolders; i++) {
+          if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          const folder = CONFIG.FOLDERS[i];
+          updateSyncOverlay(
+            `フォルダを確認中…（${i + 1} / ${totalFolders}）`,
+            `${folder.emoji} ${folder.key}`,
+            (i / totalFolders) * 20
+          );
+          const scanResult = await scanTargetFolderFromDrive(folder.key, token, controller.signal);
+          if (scanResult.foundRoot) {
+            matchedFolderNames.push(folder.key);
+          }
+          remoteItems.push(...scanResult.items);
+        }
+
+        // 既存トラックとの差分計算
+        const existingTracks = await MusicDB.getAllTracks();
+        const existingDriveMap = new Map();
+        for (const t of existingTracks) {
+          if (t.source === 'drive' && t.driveFileId) {
+            existingDriveMap.set(t.driveFileId, t);
+          }
+        }
+
+        const remoteIdSet = new Set(remoteItems.map((it) => it.mp3.id));
+        const toDownloadMp3 = [];
+        const toUpdateLrcOnly = [];
+        const toUpdateFolderMetaOnly = [];
+
+        for (const item of remoteItems) {
+          const existing = existingDriveMap.get(item.mp3.id);
+          if (!existing || hasFileChanged(existing, item.mp3)) {
+            toDownloadMp3.push({ item, isNew: !existing });
+          } else {
+            const folderChanged =
+              existing.folderKey !== item.folderKey ||
+              (existing.subPath || '') !== (item.subPath || '') ||
+              existing.fileName !== item.mp3.name;
+            const usesEmbedded =
+              existing.lyricsSource === 'id3_sylt' || existing.lyricsSource === 'id3_uslt';
+            if (!usesEmbedded && hasLrcChanged(existing, item.lrc)) {
+              toUpdateLrcOnly.push({ item, existing });
+            } else if (folderChanged) {
+              toUpdateFolderMetaOnly.push({ item, existing });
+            }
+          }
+        }
+
+        const toRemoveIds = [];
+        for (const [driveFileId, track] of existingDriveMap.entries()) {
+          if (!remoteIdSet.has(driveFileId)) {
+            toRemoveIds.push(track.id);
+          }
+        }
+
+        const totalOps = toDownloadMp3.length + toUpdateLrcOnly.length + toUpdateFolderMetaOnly.length + toRemoveIds.length;
+        let doneOps = 0;
+        let addedCount = 0;
+        let updatedCount = 0;
+        let removedCount = 0;
+
+        // 新規・変更MP3のダウンロード＆ID3/LRC解析
+        for (const job of toDownloadMp3) {
+          if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          const { item, isNew } = job;
+          const folder = getFolderDef(item.folderKey);
+          const pct = 20 + (doneOps / Math.max(1, totalOps)) * 75;
+          updateSyncOverlay(
+            `曲を保存中…（${doneOps + 1} / ${totalOps}）`,
+            `${folder.emoji} ${item.mp3.name}`,
+            pct
+          );
+
+          const mp3Buf = await driveFetchBytes(item.mp3.id, token, controller.signal);
+          const mp3Blob = new Blob([mp3Buf], { type: 'audio/mpeg' });
+
+          // 先にMP3のID3を確認し、埋め込み歌詞がない場合のみ同名 .lrc を取得
+          let meta = await LyricsID3Parser.extractMetadata(mp3Blob, item.mp3.name, null);
+          let usedLrc = null;
+          if (meta.lyricsSource === 'none' && item.lrc) {
+            try {
+              const lrcBuf = await driveFetchBytes(item.lrc.id, token, controller.signal);
+              meta = await LyricsID3Parser.extractMetadata(
+                mp3Blob,
+                item.mp3.name,
+                new Uint8Array(lrcBuf)
+              );
+              usedLrc = item.lrc;
+            } catch (lrcErr) {
+              if (lrcErr && lrcErr.name === 'AbortError') throw lrcErr;
+            }
+          }
+
+          const trackRecord = {
+            id: `drive:${item.mp3.id}`,
+            source: 'drive',
+            folderKey: item.folderKey,
+            subPath: item.subPath || '',
+            fileName: item.mp3.name,
+            title: meta.title,
+            artist: meta.artist,
+            lyricsText: meta.lyricsText,
+            lyricsSource: meta.lyricsSource,
+            syncedLyrics: meta.syncedLyrics,
+            size: mp3Blob.size,
+            driveFileId: item.mp3.id,
+            modifiedTime: item.mp3.modifiedTime || '',
+            md5Checksum: item.mp3.md5Checksum || '',
+            lrcFileId: usedLrc ? usedLrc.id : (item.lrc ? item.lrc.id : ''),
+            lrcModifiedTime: item.lrc ? (item.lrc.modifiedTime || '') : '',
+            lrcMd5Checksum: item.lrc ? (item.lrc.md5Checksum || '') : '',
+            sortKey: `${item.subPath || ''}/${item.mp3.name}`,
+            updatedAt: new Date().toISOString()
+          };
+
+          await MusicDB.putTrackWithBlob(trackRecord, mp3Blob);
+          if (isNew) addedCount++;
+          else updatedCount++;
+          doneOps++;
+        }
+
+        // LRCのみ更新（埋め込み歌詞なしの曲）
+        for (const job of toUpdateLrcOnly) {
+          if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          const { item, existing } = job;
+          const pct = 20 + (doneOps / Math.max(1, totalOps)) * 75;
+          updateSyncOverlay(
+            `歌詞を更新中…（${doneOps + 1} / ${totalOps}）`,
+            item.mp3.name,
+            pct
+          );
+
+          let lyricsText = '';
+          let syncedLyrics = null;
+          let lyricsSource = 'none';
+
+          if (item.lrc) {
+            const lrcBuf = await driveFetchBytes(item.lrc.id, token, controller.signal);
+            const decoded = LyricsID3Parser.decodeLrcBytes(new Uint8Array(lrcBuf));
+            const parsed = LyricsID3Parser.parseLrcText(decoded);
+            if (parsed.synced || parsed.plainText) {
+              lyricsSource = 'lrc';
+              syncedLyrics = parsed.synced;
+              lyricsText = parsed.plainText;
+            }
+          }
+
+          await MusicDB.putTrackMeta({
+            ...existing,
+            folderKey: item.folderKey,
+            subPath: item.subPath || '',
+            fileName: item.mp3.name,
+            lyricsText,
+            syncedLyrics,
+            lyricsSource,
+            lrcFileId: item.lrc ? item.lrc.id : '',
+            lrcModifiedTime: item.lrc ? (item.lrc.modifiedTime || '') : '',
+            lrcMd5Checksum: item.lrc ? (item.lrc.md5Checksum || '') : '',
+            sortKey: `${item.subPath || ''}/${item.mp3.name}`,
+            updatedAt: new Date().toISOString()
+          });
+          updatedCount++;
+          doneOps++;
+        }
+
+        // フォルダ移動・リネームのみのメタ更新
+        for (const job of toUpdateFolderMetaOnly) {
+          if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          const { item, existing } = job;
+          await MusicDB.putTrackMeta({
+            ...existing,
+            folderKey: item.folderKey,
+            subPath: item.subPath || '',
+            fileName: item.mp3.name,
+            sortKey: `${item.subPath || ''}/${item.mp3.name}`,
+            updatedAt: new Date().toISOString()
+          });
+          updatedCount++;
+          doneOps++;
+        }
+
+        // ドライブから消された曲を端末から整理（正常完了時のみ実行）
+        if (toRemoveIds.length > 0 && !controller.signal.aborted) {
+          updateSyncOverlay('ドライブから消された曲を整理中…', `${toRemoveIds.length}曲`, 95);
+          for (const id of toRemoveIds) {
+            if (state.currentTrack && state.currentTrack.id === id) {
+              stopPlaybackAndReset();
+            }
+            await MusicDB.deleteTrack(id);
+            removedCount++;
+          }
+        }
+
+        // 端末データの永続化を要求
+        await MusicDB.requestPersistence();
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC_AT, new Date().toISOString());
+        updateLastSyncLabel();
+        await refreshTrackIndex();
+        updateSyncOverlay('完了しました！', '', 100);
+        closeSyncOverlay();
+
+        if (matchedFolderNames.length === 0) {
+          await showDialog({
+            title: '対象フォルダが見つかりませんでした',
+            message:
+              'Googleドライブ内に次の5フォルダが見つかりませんでした。\n\n' +
+              CONFIG.FOLDERS.map((f) => `・${f.key}`).join('\n') +
+              '\n\nフォルダ名が完全一致しているかご確認ください。',
+            confirmText: 'わかりました'
+          });
+        } else if (addedCount === 0 && updatedCount === 0 && removedCount === 0) {
+          showToast(`すべての曲が最新です（合計 ${state.allTracks.length}曲）`);
+        } else {
+          showToast(
+            `更新完了：追加 ${addedCount}曲・更新 ${updatedCount}曲・整理 ${removedCount}曲（合計 ${state.allTracks.length}曲）`,
+            4600
+          );
+        }
+      } catch (err) {
+        closeSyncOverlay();
+        await refreshTrackIndex();
+
+        if (err && err.name === 'AbortError') {
+          showToast('更新を中止しました（途中まで保存した曲はそのまま聴けます）。', 4000);
+        } else if (err instanceof AuthExpiredError) {
+          showReconnectBanner(
+            'Googleドライブとの接続期限が切れました。下のボタンからもう一度つなぎ直してください。',
+            '🔗 Googleに再接続する',
+            'reconnect'
+          );
+          if (!isAutoSync) {
+            showToast('Googleとの接続期限が切れました。再接続してください。', 4000);
+          }
+        } else if (err && err.message !== 'NO_CLIENT_ID') {
+          await showDialog({
+            title: '曲の更新を完了できませんでした',
+            message: err.message || '通信エラーが発生しました。時間をおいてもう一度お試しください。',
+            confirmText: 'とじる'
+          });
+        }
+      } finally {
+        state.isSyncing = false;
+        state.syncAbortController = null;
+        dom.btnSyncDrive.disabled = false;
+        updateSettingsAuthStatus();
+      }
+    }
+
+    // =========================================================================
+    // 11. 設定画面・ローカルファイル選択・保存容量確認・全削除
+    // =========================================================================
+    function populateLocalFolderSelect() {
+      dom.localFolderSelect.innerHTML = '';
+      const savedFolder = localStorage.getItem(STORAGE_KEYS.LOCAL_FOLDER) || CONFIG.FOLDERS[0].key;
+      for (const folder of CONFIG.FOLDERS) {
+        const opt = document.createElement('option');
+        opt.value = folder.key;
+        opt.textContent = `${folder.emoji} ${folder.key}`;
+        if (folder.key === savedFolder) opt.selected = true;
+        dom.localFolderSelect.appendChild(opt);
+      }
+    }
+
+    function updateSettingsAuthStatus() {
+      const clientId = getEffectiveClientId();
+      const hasValidToken = Boolean(state.accessToken && Date.now() < state.tokenExpiresAt);
+      const wasConnected = localStorage.getItem(STORAGE_KEYS.WAS_CONNECTED) === '1';
+
+      if (!clientId) {
+        dom.driveAuthStatusText.textContent = '状態：クライアントID 未設定';
+        dom.btnDisconnectGoogle.classList.add('hidden');
+      } else if (hasValidToken) {
+        dom.driveAuthStatusText.textContent = '状態：🟢 Googleドライブに接続中';
+        dom.btnDisconnectGoogle.classList.remove('hidden');
+      } else if (wasConnected) {
+        dom.driveAuthStatusText.textContent = '状態：🟠 接続済み（更新時に再確認します）';
+        dom.btnDisconnectGoogle.classList.remove('hidden');
+      } else {
+        dom.driveAuthStatusText.textContent = '状態：クライアントID設定済み（未接続）';
+        dom.btnDisconnectGoogle.classList.add('hidden');
+      }
+    }
+
+    async function refreshStorageInfo() {
+      const totalTracks = state.allTracks.length;
+      const appBytes = state.allTracks.reduce((sum, t) => sum + (t.size || 0), 0);
+
+      let statsLines = [`保存済みの曲：${totalTracks}曲（約 ${formatBytes(appBytes)}）`];
+      let pct = 0;
+
+      try {
+        if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+          const est = await navigator.storage.estimate();
+          if (est && Number.isFinite(est.usage) && Number.isFinite(est.quota) && est.quota > 0) {
+            pct = Math.min(100, (est.usage / est.quota) * 100);
+            statsLines.push(
+              `ブラウザ使用量：${formatBytes(est.usage)} / 上限目安 ${formatBytes(est.quota)}（${pct.toFixed(1)}%）`
+            );
+          }
+        }
+      } catch (_) {}
+
+      dom.storageStatsText.textContent = statsLines.join(' ／ ');
+      dom.storageBarFill.style.width = `${pct}%`;
+
+      try {
+        if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+          const persisted = await navigator.storage.persisted();
+          dom.storagePersistText.textContent = persisted
+            ? '保存保護：有効（自動消去されにくい状態です）'
+            : '保存保護：標準（ホーム画面へ追加し曲を同期すると保護を要求します）';
+        } else {
+          dom.storagePersistText.textContent = '';
+        }
+      } catch (_) {
+        dom.storagePersistText.textContent = '';
+      }
+    }
+
+    function openSettingsModal() {
+      dom.clientIdInput.value = getEffectiveClientId();
+      populateLocalFolderSelect();
+      updateSettingsAuthStatus();
+      refreshStorageInfo();
+      dom.settingsModal.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      dom.settingsModal.classList.add('hidden');
+    }
+
+    async function handleLocalFilesSelected(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      const mp3Files = files.filter((f) => /\.mp3$/i.test(f.name) || f.type === 'audio/mpeg');
+      const lrcFiles = files.filter((f) => /\.lrc$/i.test(f.name));
+
+      if (mp3Files.length === 0) {
+        await showDialog({
+          title: 'MP3ファイルが見つかりません',
+          message: '拡張子が「.mp3」の音楽ファイルを選んでください。\n（同じ名前の「.lrc」歌詞ファイルも一緒に選べます）',
+          confirmText: 'わかりました'
+        });
+        return;
+      }
+
+      const lrcMap = new Map();
+      for (const lrc of lrcFiles) {
+        const base = LyricsID3Parser.stripExtension(lrc.name).toLowerCase();
+        lrcMap.set(base, lrc);
+      }
+
+      const targetFolderKey = dom.localFolderSelect.value || CONFIG.FOLDERS[0].key;
+      localStorage.setItem(STORAGE_KEYS.LOCAL_FOLDER, targetFolderKey);
+
+      openSyncOverlay('📂 曲を取り込んでいます', '準備しています…');
+      dom.btnCancelSync.disabled = true;
+      dom.btnCancelSync.textContent = '取り込み中…';
+
+      let importedCount = 0;
+      try {
+        for (let i = 0; i < mp3Files.length; i++) {
+          const mp3File = mp3Files[i];
+          updateSyncOverlay(
+            `端末から取り込み中…（${i + 1} / ${mp3Files.length}）`,
+            mp3File.name,
+            ((i + 1) / mp3Files.length) * 100
+          );
+
+          const base = LyricsID3Parser.stripExtension(mp3File.name).toLowerCase();
+          const matchedLrc = lrcMap.get(base) || null;
+          let lrcBytes = null;
+          if (matchedLrc) {
+            lrcBytes = new Uint8Array(await matchedLrc.arrayBuffer());
+          }
+
+          const mp3Blob = new Blob([await mp3File.arrayBuffer()], { type: 'audio/mpeg' });
+          const meta = await LyricsID3Parser.extractMetadata(mp3Blob, mp3File.name, lrcBytes);
+
+          // 同フォルダ内に同ファイル名のローカル追加曲があれば上書き更新
+          const existingSame = state.allTracks.find(
+            (t) =>
+              t.source === 'local' &&
+              t.folderKey === targetFolderKey &&
+              (t.fileName || '').toLowerCase() === mp3File.name.toLowerCase()
+          );
+
+          const id = existingSame
+            ? existingSame.id
+            : `local:${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
+          const record = {
+            id,
+            source: 'local',
+            folderKey: targetFolderKey,
+            subPath: '',
+            fileName: mp3File.name,
+            title: meta.title,
+            artist: meta.artist,
+            lyricsText: meta.lyricsText,
+            lyricsSource: meta.lyricsSource,
+            syncedLyrics: meta.syncedLyrics,
+            size: mp3Blob.size,
+            driveFileId: '',
+            modifiedTime: '',
+            md5Checksum: '',
+            lrcFileId: '',
+            lrcModifiedTime: '',
+            lrcMd5Checksum: '',
+            sortKey: `/${mp3File.name}`,
+            updatedAt: new Date().toISOString()
+          };
+
+          await MusicDB.putTrackWithBlob(record, mp3Blob);
+          importedCount++;
+        }
+
+        await MusicDB.requestPersistence();
+        await refreshTrackIndex();
+        await refreshStorageInfo();
+        closeSyncOverlay();
+        const folder = getFolderDef(targetFolderKey);
+        showToast(`${folder.displayName}に ${importedCount}曲 を追加しました！`, 3800);
+      } catch (err) {
+        closeSyncOverlay();
+        await showDialog({
+          title: '取り込みに失敗しました',
+          message: err.message || 'ファイルの読み込み中にエラーが発生しました。',
+          confirmText: 'とじる'
+        });
+      }
+    }
+
+    async function handleClearAllData() {
+      const ok = await showDialog({
+        title: '保存済みの曲をすべて削除しますか？',
+        message:
+          'この端末に保存されているすべての曲と歌詞を削除します。\n\n' +
+          '※ Googleドライブにある元のファイルは消えませんのでご安心ください。',
+        confirmText: 'すべて削除する',
+        cancelText: 'やめる',
+        danger: true
+      });
+      if (!ok) return;
+
+      stopPlaybackAndReset();
+      await MusicDB.clearAll();
+      localStorage.removeItem(STORAGE_KEYS.LAST_PLAYED);
+      localStorage.removeItem(STORAGE_KEYS.LAST_SYNC_AT);
+      updateLastSyncLabel();
+      await refreshTrackIndex();
+      await refreshStorageInfo();
+      showToast('端末の保存済みデータをすべて削除しました。');
+    }
+
+    // =========================================================================
+    // 12. イベント登録 & 初期化
+    // =========================================================================
+    function bindEvents() {
+      window.addEventListener('online', updateNetworkBadge);
+      window.addEventListener('offline', updateNetworkBadge);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.currentView === 'player') {
+          acquireWakeLock();
+        } else if (document.visibilityState === 'hidden') {
+          saveLastPlayed(true);
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        saveLastPlayed(true);
+        releaseWakeLock();
+      });
+
+      // ホーム画面
+      dom.btnOpenSettings.addEventListener('click', openSettingsModal);
+      dom.resumeCard.addEventListener('click', handleResumeTap);
+      dom.btnSyncDrive.addEventListener('click', () => runDriveSync({ isAutoSync: false }));
+
+      dom.btnBannerAction.addEventListener('click', () => {
+        const action = dom.btnBannerAction.dataset.action;
+        hideReconnectBanner();
+        runDriveSync({ isAutoSync: false, forceConsent: action === 'reconnect' });
+      });
+      dom.btnBannerDismiss.addEventListener('click', hideReconnectBanner);
+
+      // 再生画面ナビ
+      dom.btnBackHome.addEventListener('click', () => showView('home'));
+      dom.btnOpenPlaylist.addEventListener('click', () => {
+        renderPlaylistDrawer();
+        dom.playlistDrawer.classList.remove('hidden');
+      });
+      dom.btnClosePlaylist.addEventListener('click', () => {
+        dom.playlistDrawer.classList.add('hidden');
+      });
+      dom.playlistDrawer.addEventListener('click', (e) => {
+        if (e.target === dom.playlistDrawer) {
+          dom.playlistDrawer.classList.add('hidden');
+        }
+      });
+
+      // 文字サイズ「小・大」
+      dom.btnFontSmaller.addEventListener('click', () => {
+        if (state.fontIdx > 0) {
+          state.fontIdx--;
+          applyLyricsFontSize();
+          if (Date.now() >= state.manualScrollUntil) {
+            scrollActiveLyricToCenter(false);
+          }
+        }
+      });
+      dom.btnFontLarger.addEventListener('click', () => {
+        if (state.fontIdx < CONFIG.FONT_SIZES.length - 1) {
+          state.fontIdx++;
+          applyLyricsFontSize();
+          if (Date.now() >= state.manualScrollUntil) {
+            scrollActiveLyricToCenter(false);
+          }
+        }
+      });
+
+      // 手動スクロール検知（約4秒間 自動追従を一時停止）
+      ['touchstart', 'touchmove', 'wheel', 'pointerdown'].forEach((evtName) => {
+        dom.lyricsContainer.addEventListener(evtName, pauseAutoScrollManually, { passive: true });
+      });
+
+      dom.btnReturnLyric.addEventListener('click', () => {
+        clearManualScrollPause();
+        scrollActiveLyricToCenter(true);
+      });
+
+      // トランスポート操作
+      dom.btnPlayPause.addEventListener('click', () => {
+        const audio = dom.audioPlayer;
+        if (!state.currentTrack) return;
+        if (audio.paused) {
+          audio.play().catch(() => {
+            showToast('再生を開始できませんでした。もう一度押してください。');
+          });
+        } else {
+          audio.pause();
+        }
+      });
+      dom.btnPrevTrack.addEventListener('click', playPreviousTrack);
+      dom.btnNextTrack.addEventListener('click', playNextTrack);
+      dom.btnRepeatMode.addEventListener('click', () => {
+        state.repeatMode = state.repeatMode === 'all' ? 'one' : 'all';
+        updateRepeatButtonUi();
+        showToast(state.repeatMode === 'one' ? '🔂 1曲くり返しにしました' : '🔁 連続再生にしました', 1800);
+      });
+      dom.btnShareTrack.addEventListener('click', handleShareCurrentTrack);
+
+      // シークバー
+      dom.seekSlider.addEventListener('pointerdown', () => {
+        state.isSeeking = true;
+      });
+      dom.seekSlider.addEventListener('touchstart', () => {
+        state.isSeeking = true;
+      }, { passive: true });
+      dom.seekSlider.addEventListener('input', () => {
+        const val = parseFloat(dom.seekSlider.value) || 0;
+        dom.currentTimeText.textContent = formatTime(val);
+      });
+      const finishSeek = () => {
+        if (!state.isSeeking) return;
+        state.isSeeking = false;
+        const val = parseFloat(dom.seekSlider.value) || 0;
+        seekToSeconds(val);
+      };
+      dom.seekSlider.addEventListener('change', () => {
+        state.isSeeking = false;
+        const val = parseFloat(dom.seekSlider.value) || 0;
+        seekToSeconds(val);
+      });
+      dom.seekSlider.addEventListener('pointerup', finishSeek);
+      dom.seekSlider.addEventListener('touchend', finishSeek);
+
+      // <audio> イベント
+      const audio = dom.audioPlayer;
+      audio.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          dom.seekSlider.max = String(audio.duration);
+          dom.durationText.textContent = formatTime(audio.duration);
+          updateMediaSessionPosition();
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        const cur = audio.currentTime || 0;
+        if (!state.isSeeking) {
+          dom.currentTimeText.textContent = formatTime(cur);
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            dom.seekSlider.max = String(audio.duration);
+            dom.seekSlider.value = String(Math.min(audio.duration, cur));
+          }
+        }
+        syncLyricsToTime(cur, false);
+        saveLastPlayed(false);
+      });
+
+      audio.addEventListener('play', () => {
+        updatePlayPauseUi();
+        updateMediaSessionPosition();
+        if (state.currentView === 'player') acquireWakeLock();
+      });
+
+      audio.addEventListener('pause', () => {
+        updatePlayPauseUi();
+        saveLastPlayed(true);
+      });
+
+      audio.addEventListener('ended', () => {
+        if (state.repeatMode === 'one') {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+          return;
+        }
+        if (state.currentPlaylist.length > 1) {
+          playNextTrack();
+        } else if (state.currentPlaylist.length === 1) {
+          // 1曲のみのフォルダは先頭へ戻って停止
+          audio.currentTime = 0;
+          updatePlayPauseUi();
+        }
+      });
+
+      // 設定モーダル
+      dom.btnCloseSettings.addEventListener('click', closeSettingsModal);
+      dom.settingsModal.addEventListener('click', (e) => {
+        if (e.target === dom.settingsModal) closeSettingsModal();
+      });
+
+      dom.btnSaveClientId.addEventListener('click', () => {
+        const val = dom.clientIdInput.value.trim();
+        if (val) {
+          localStorage.setItem(STORAGE_KEYS.CLIENT_ID, val);
+          showToast('クライアントIDを保存しました。');
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.CLIENT_ID);
+          showToast('保存していたクライアントIDをクリアしました。');
+        }
+        updateSettingsAuthStatus();
+      });
+
+      dom.btnConnectGoogle.addEventListener('click', async () => {
+        const inputVal = dom.clientIdInput.value.trim();
+        if (inputVal) {
+          localStorage.setItem(STORAGE_KEYS.CLIENT_ID, inputVal);
+        }
+        const clientId = getEffectiveClientId();
+        if (!clientId) {
+          showToast('先に Google クライアントID を入力してください。');
+          return;
+        }
+        if (!navigator.onLine) {
+          showToast('オフラインのため接続できません。');
+          return;
+        }
+        try {
+          await getValidAccessToken({ interactive: true, forceConsent: true });
+          showToast('Googleドライブに接続できました！');
+        } catch (err) {
+          await showDialog({
+            title: 'Googleドライブへ接続できませんでした',
+            message: err.message || '接続を確認してください。',
+            confirmText: 'とじる'
+          });
+        }
+      });
+
+      dom.btnDisconnectGoogle.addEventListener('click', () => {
+        if (state.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+          try {
+            window.google.accounts.oauth2.revoke(state.accessToken, () => {});
+          } catch (_) {}
+        }
+        state.accessToken = null;
+        state.tokenExpiresAt = 0;
+        localStorage.removeItem(STORAGE_KEYS.WAS_CONNECTED);
+        updateSettingsAuthStatus();
+        showToast('Googleドライブとの接続を解除しました。');
+      });
+
+      dom.localFolderSelect.addEventListener('change', () => {
+        localStorage.setItem(STORAGE_KEYS.LOCAL_FOLDER, dom.localFolderSelect.value);
+      });
+
+      dom.btnPickLocalFiles.addEventListener('click', () => {
+        dom.localFileInput.value = '';
+        dom.localFileInput.click();
+      });
+
+      dom.localFileInput.addEventListener('change', async () => {
+        await handleLocalFilesSelected(dom.localFileInput.files);
+        dom.localFileInput.value = '';
+      });
+
+      dom.btnClearAllData.addEventListener('click', handleClearAllData);
+
+      // 同期中止ボタン
+      dom.btnCancelSync.addEventListener('click', () => {
+        if (state.syncAbortController) {
+          dom.btnCancelSync.disabled = true;
+          dom.btnCancelSync.textContent = '中止しています…';
+          state.syncAbortController.abort();
+        }
+      });
+    }
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+        // 登録失敗時もアプリ本体はそのまま動作
+      });
+    }
+
+    async function initApp() {
+      updateNetworkBadge();
+      updateLastSyncLabel();
+      applyLyricsFontSize();
+      updateRepeatButtonUi();
+      bindEvents();
+      setupMediaSessionHandlers();
+      registerServiceWorker();
+
+      try {
+        await MusicDB.open();
+        await refreshTrackIndex();
+      } catch (err) {
+        await showDialog({
+          title: '保存領域の初期化エラー',
+          message: '端末の保存領域を開けませんでした。プライベートブラウズをオフにして再度お試しください。',
+          confirmText: 'とじる'
+        });
+      }
+
+      // URLパラメータ ?autosync=1 による自動更新チェック
+      const params = new URLSearchParams(location.search);
+      if (params.get('autosync') === '1') {
+        if (navigator.onLine && getEffectiveClientId()) {
+          setTimeout(() => {
+            runDriveSync({ isAutoSync: true });
+          }, 500);
+        } else if (!navigator.onLine) {
+          showToast('オフラインのため自動更新を見送りました（保存済みの曲は聴けます）。', 3600);
+        }
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

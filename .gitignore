@@ -1,0 +1,31 @@
+# バックアップフォルダ・バックアップファイル
+_backup_*/
+_backup_*
+*.bak
+
+# 一時ファイル・OS生成ファイル
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 音声・歌詞ファイル（個人データ混入防止）
+*.mp3
+*.MP3
+*.lrc
+*.LRC
+*.m4a
+*.wav
+
+# 認証情報・秘密情報（コミット厳禁）
+.env
+.env.*
+*secret*
+*token*
+credentials*.json
+client_secret*.json
